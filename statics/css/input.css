@@ -295,4 +295,9 @@
         text-transform: uppercase;
         color: var(--color-app-white);
     }
+
+    .btn-cancel {
+        background-color: var(--color-app-cancel);
+        color: var(--color-app-black);
+    }
 }

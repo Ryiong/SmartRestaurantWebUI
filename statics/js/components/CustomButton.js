@@ -10,7 +10,7 @@ const SIZES = {
 
 class CustomButton extends BaseComponent {
     static get observedAttributes() {
-        return ['disabled', 'text', 'icon-size', 'size', 'full', 'icon'];
+        return ['disabled', 'text', 'icon-size', 'size', 'full', 'icon', 'loading'];
     }
 
 
@@ -30,13 +30,12 @@ class CustomButton extends BaseComponent {
         const variant = escapeHTML(this.getAttribute('variant') || 'agree');
         const type = escapeHTML(this.getAttribute('type') || 'button');
         const size = SIZES[this.getAttribute('size')] || SIZES.md;
-        const full = this.hasAttribute('full') ? 'w-full' : '';
         const iconHTML = this.getAttribute('icon')
             ? `<span class="btn-icon text-current" aria-hidden="true" style="display:inline-flex; flex-shrink:0; width:var(--icon-size, 20px); height:var(--icon-size, 20px);"></span>`
             : '';
 
         this.innerHTML = `
-        <button type="${type}" class="flex justify-center items-center-safe gap-2 ${size} ${full} rounded-full cursor-pointer transition-all duration-800 ease-bouncy hover:scale-105 active:scale-85 disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none btn-${variant}"> 
+        <button type="${type}" class="flex justify-center items-center-safe gap-2 ${size} w-full rounded-full cursor-pointer transition-all duration-800 ease-bouncy hover:scale-101 active:scale-95 disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none btn-${variant}"> 
             ${iconHTML}
             <span class="btn-text font-bold text-current">${text}</span>
         </button>
@@ -59,10 +58,15 @@ class CustomButton extends BaseComponent {
     }
 
     syncState() {
+        const full = this.hasAttribute('full');
+        this.style.display = full ? 'block' : 'inline-block';
+        this.style.width = full ? '100%' : '';
+
         const btn = this.querySelector('button');
-        btn.disabled = this.hasAttribute('disabled');
-        // btn.classList.toggle('is-loading', isLoading);
-        // btn.setAttribute('aria-busy', String(isLoading));
+        const isLoading = this.hasAttribute('loading');
+        btn.disabled = isLoading || this.hasAttribute('disabled');
+        btn.classList.toggle('is-loading', isLoading);
+        btn.setAttribute('aria-busy', String(isLoading));
     }
 
     async renderIcon() {

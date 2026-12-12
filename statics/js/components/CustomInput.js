@@ -50,7 +50,7 @@ class CustomInput extends BaseComponent {
             const boxes = Array.from({ length }, (_, i) =>
                 `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} class="otp-box w-10 h-12 text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-app-agree" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
             ).join('');
-            controlHTML = `<div class="flex gap-2">${boxes}</div>`;
+            controlHTML = `<div class="flex gap-2 justify-center">${boxes}</div>`;
         } else {
             controlHTML = `<input id="${inputId}" class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
         }
