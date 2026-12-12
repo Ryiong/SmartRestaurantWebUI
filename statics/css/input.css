@@ -1,0 +1,297 @@
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(../fonts/InterVariable.woff2) format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(../fonts/InterVariable-Italic.woff2) format('woff2');
+}
+
+
+@import "tailwindcss";
+@source "../templates/**/*.html";
+@source "../js/**/*.js";
+
+@theme {
+    --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --color-primary-bg: #FBF7EF;
+    --color-primary-accent: #302116;
+    --color-primary-on-accent: #FFFFFF;
+    --color-primary-surface: #483325;
+    --color-primary-surface2: #F4B641;
+    --color-primary-tint: #F6EEDF;
+    --color-primary-on-tint: #725D4D;
+    --color-primary-control: #FCE8BA;
+
+    --color-app-agree: #0084FB;
+    --color-app-danger: #FC5753;
+    --color-app-on-danger: #7E0508;
+    --color-app-danger-ov: #DF4744;
+    --color-app-warning: #FDBC40;
+    --color-app-on-warning: #985712;
+    --color-app-warning-ov: #DE9F34;
+    --color-app-success: #36C84B;
+    --color-app-on-success: #0B650D;
+    --color-app-success-ov: #27AA35;
+    --color-app-control: #D9D9D9;
+    --color-app-cancel: #E0E0E1;
+    --color-app-white: #FFFFFF;
+    --color-app-black: #000000;
+
+    --ease-bouncy: linear(0, 0.107, 0.367, 0.689, 0.99, 1.216, 1.339, 1.361, 1.304, 1.2,
+            1.083, 0.979, 0.906, 0.871, 0.872, 0.898, 0.938, 0.981, 1.016, 1.039,
+            1.048, 1.045, 1.034, 1.018, 1.003, 0.991, 0.984, 0.982, 0.985, 0.989,
+            0.995, 1, 1.004, 1.006, 1.006, 1.005, 1.003, 1.001, 1, 0.998, 1);
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    [role="button"] {
+        touch-action: manipulation;
+    }
+
+    body {
+        background-color: var(--color-primary-bg);
+    }
+
+    h1 {
+        font-family: var(--font-sans);
+        font-size: 2.25rem;
+        font-weight: 700;
+    }
+
+    h2 {
+        font-family: var(--font-sans);
+        font-size: 1.45rem;
+        font-weight: 700;
+    }
+
+    h3 {
+        font-family: var(--font-sans);
+        font-size: 1.0625rem;
+        font-weight: 600;
+    }
+
+    h4 {
+        font-family: var(--font-sans);
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    h5 {
+        font-family: var(--font-sans);
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    p,
+    span,
+    a,
+    li,
+    button {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    p {
+        width: 100%;
+    }
+
+    input::-ms-reveal,
+    input::-ms-clear {
+        display: none;
+    }
+
+    p,
+    a,
+    li,
+    button {
+        font-size: 0.9rem;
+    }
+
+    span {
+        font-size: var(--text-xs);
+    }
+
+    p,
+    span {
+        color: var(--color-app-black);
+    }
+
+    input {
+        border-radius: var(--radius-md);
+        background-color: var(--color-app-white);
+        border: 1px solid var(--color-app-control);
+        width: 100%;
+        padding: 0.35rem 0.5rem;
+    }
+
+    /* iOS Safari */
+    @media (max-width: 767px) {
+
+        input,
+        select,
+        textarea {
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Animation */
+    @keyframes sr-fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes sr-pop-in {
+        from {
+            opacity: 0;
+            transform: scale(.94);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes sr-pop-out {
+        to {
+            opacity: 0;
+            transform: scale(.96);
+        }
+    }
+
+    @keyframes sr-sheet-in {
+        from {
+            transform: translateY(100%);
+        }
+
+        to {
+            transform: none;
+        }
+    }
+
+    @keyframes sr-sheet-out {
+        to {
+            transform: translateY(100%);
+        }
+    }
+
+    @keyframes sr-fade-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes sr-fade-out {
+        to {
+            opacity: 0;
+        }
+    }
+
+    @keyframes sr-toast-in {
+        from {
+            opacity: 0;
+            transform: translateY(-14px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes sr-toast-out {
+        to {
+            opacity: 0;
+            transform: translateY(-8px) scale(.97);
+        }
+    }
+
+    @keyframes sr-shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        20% {
+            transform: translateX(-5px);
+        }
+
+        40% {
+            transform: translateX(4px);
+        }
+
+        60% {
+            transform: translateX(-3px);
+        }
+
+        80% {
+            transform: translateX(2px);
+        }
+    }
+
+    @keyframes sr-err-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    /* Custom */
+
+    #bg-auth {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("../assets/backgroundFlower.svg");
+        background-repeat: no-repeat;
+        background-position: center bottom;
+        background-size: 100% auto;
+    }
+
+    .btn-agree {
+        background-color: var(--color-app-agree);
+        text-transform: uppercase;
+        color: var(--color-app-white);
+    }
+}

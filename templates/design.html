@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="../statics/css/output.css" rel="stylesheet">
+</head>
+
+<body class="w-4/5 m-auto pt-5">
+    <div>
+        <h1>Input</h1>
+        <custom-input id="email" label="Tiêu đề của input" placeholder="Nội dung placeholder"></custom-input>
+        <custom-input id="pass" mode="password" label="Tiêu đề input ẩn"
+            placeholder="Nội dung placeholder ẩn"></custom-input>
+        <custom-input id="otp" mode="otp" length="6" label="Tiêu đề input số"></custom-input>
+    </div>
+    <h1>Button</h1>
+
+    <div class="flex gap-3">
+        <div class="w-2xs">
+            <custom-button text="Lưu" data-width="full" icon="eye-show"></custom-button>
+        </div>
+        <custom-button text="Lưu" data-width="35" data-height="10" icon="eye-hidden" icon-size="28"></custom-button>
+        <custom-button text="Lưu" icon="eye-hidden" icon-size="1rem"></custom-button>
+    </div>
+
+
+    <script type="module">
+        import '../statics/js/components/CustomInput.js';
+        import '../statics/js/components/CustomButton.js';
+    </script>
+</body>
+
+</html>
