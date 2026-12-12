@@ -1,6 +1,8 @@
 import { BaseForm } from "../components/BaseForm.js";
 
 class DemoForm extends BaseForm {
+    formTitle = 'Đăng ký';
+    support = { text: 'Đã có tài khoản?', linkText: 'Đăng nhập', subText: 'ngay', action: 'login' };
     fields = [
         { name: 'username', label: 'Tên người dùng', required: true },
         {

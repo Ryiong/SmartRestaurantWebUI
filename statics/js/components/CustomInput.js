@@ -34,13 +34,16 @@ class CustomInput extends BaseComponent {
         const length = Number(this.getAttribute('length')) || 6;
         
         const inputId = `custom-input-${++uid}`;
+        const isRequired = this.hasAttribute('required');
+        const required = isRequired ? 'aria-required="true"' : '';
+        const star = isRequired ? ' <span class="text-app-danger" aria-hidden="true">*</span>' : '';
 
         let controlHTML = '';
 
         if (mode === 'password') {
             controlHTML = `
             <div class="relative flex items-center">
-                <input id="${inputId}" class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="password" placeholder="${placeholder}" />
+                <input id="${inputId}" ${required} class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="password" placeholder="${placeholder}" />
                 <button id="${inputId}-toggle" type="button" class="visibility-btn absolute right-2.5 bg-transparent border-none cursor-pointer" aria-label="Hiển thị mật khẩu">
                     <img class="visibility-icon w-5 h-5" src="${ASSETS}/eye-show.svg" alt="">
                 </button>
@@ -48,16 +51,16 @@ class CustomInput extends BaseComponent {
             `;
         } else if (mode === 'otp') {
             const boxes = Array.from({ length }, (_, i) =>
-                `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} class="otp-box w-10 h-12 text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-app-agree" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
+                `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} ${required} class="otp-box w-10 h-12 text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-app-agree" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
             ).join('');
             controlHTML = `<div class="flex gap-2 justify-center">${boxes}</div>`;
         } else {
-            controlHTML = `<input id="${inputId}" class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
+            controlHTML = `<input id="${inputId}" ${required} class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
         }
 
         this.innerHTML = `
         <div class="input-group">
-            ${label ? `<label for="${inputId}" class="text-sm text-app-black">${label}</label>` : ''}
+            ${label ? `<label for="${inputId}" class="text-sm text-app-black">${label}${star}</label>` : ''}
             ${controlHTML}
             <span class="input-error text-app-danger font-semibold" aria-live="polite"></span>
         </div>

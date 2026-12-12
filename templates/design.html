@@ -72,7 +72,8 @@
                             <td class="p-2 align-top">6</td>
                             <td class="p-2 align-top">Số ô của input</td>
                         </tr>
-                    </tbody>
+                    <tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">required</code></td><td class="p-2 align-top">có hoặc không</td><td class="p-2 align-top">không</td><td class="p-2 align-top">Thêm dấu * đỏ sau nhãn</td></tr>
+</tbody>
                 </table>
             </div>
             <article class="rounded-xl border border-gray-200">
@@ -82,6 +83,7 @@
                 </header>
                 <div class="demo p-4 flex flex-col gap-3 max-w-sm">
                     <custom-input label="Họ tên" placeholder="Nguyễn Văn A"></custom-input>
+                    <custom-input required label="Số điện thoại" placeholder="Bắt buộc nhập"></custom-input>
                 </div>
             </article>
             <article class="rounded-xl border border-gray-200">
@@ -247,6 +249,9 @@
                         </tr>
                     </thead>
                     <tbody>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">formTitle</code></td><td class="p-2 align-top">Tiêu đề của form. Bỏ trống thì không hiện</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">support</code></td><td class="p-2 align-top">Dòng hỗ trợ nằm trên hàng nút: { text, linkText, href, action }. Có action thì phát form-action, không thì chuyển theo href</td></tr>
+
                         <tr class="border-t border-gray-200">
                             <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">fields</code>
                             </td>
@@ -302,6 +307,8 @@
 <pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>import { BaseForm } from &quot;../components/BaseForm.js&quot;;
 
 class DemoForm extends BaseForm {
+    formTitle = &#x27;Đăng ký&#x27;;
+    support = { text: &#x27;Đã có tài khoản?&#x27;, linkText: &#x27;Đăng nhập&#x27;, action: &#x27;login&#x27; };
     fields = [
         { name: &#x27;username&#x27;, label: &#x27;Tên người dùng&#x27;, required: true },
         {
@@ -342,6 +349,7 @@ form.addEventListener(&#x27;form-submit&#x27;, async (e) =&gt; {
 
 form.addEventListener(&#x27;form-action&#x27;, (e) =&gt; {
     if (e.detail === &#x27;resend&#x27;) console.log(&#x27;Gửi lại mã&#x27;);
+    if (e.detail === &#x27;login&#x27;) console.log(&#x27;Chuyển sang đăng nhập&#x27;);
 });</code></pre>
             </div>
         </section>
