@@ -2,10 +2,17 @@ import { BaseComponent } from "./BaseComponent.js";
 import { escapeHTML } from "../utils/format.js";
 import { loadIcon } from "../utils/icon.js";
 
+const SIZES = {
+    sm: 'py-1.5 px-3 text-sm',
+    md: 'py-2.5 px-5 text-base',
+    lg: 'py-3.5 px-7 text-lg',
+};
+
 class CustomButton extends BaseComponent {
     static get observedAttributes() {
-        return ['loading', 'disabled', 'text', 'icon-size', 'data-width', 'data-height'];
+        return ['disabled', 'text', 'icon-size', 'size', 'full', 'icon'];
     }
+
 
     attributeChangedCallback(name) {
         if (!this._rendered) return;
@@ -22,14 +29,14 @@ class CustomButton extends BaseComponent {
         const text = escapeHTML(this.getAttribute('text') || 'Submit');
         const variant = escapeHTML(this.getAttribute('variant') || 'agree');
         const type = escapeHTML(this.getAttribute('type') || 'button');
-        const dataWidth = escapeHTML(this.getAttribute('data-width') || 'full');
-        const dataHeight = escapeHTML(this.getAttribute('data-height') || 'full');
+        const size = SIZES[this.getAttribute('size')] || SIZES.md;
+        const full = this.hasAttribute('full') ? 'w-full' : '';
         const iconHTML = this.getAttribute('icon')
             ? `<span class="btn-icon text-current" aria-hidden="true" style="display:inline-flex; flex-shrink:0; width:var(--icon-size, 20px); height:var(--icon-size, 20px);"></span>`
             : '';
 
         this.innerHTML = `
-        <button type="${type}" class="w-${dataWidth} h-${dataHeight} flex justify-center items-center-safe gap-2 pt-2.5 pb-2.5 pl-5 pr-5 rounded-full cursor-pointer transition-all duration-800 ease-bouncy hover:scale-105 active:scale-85 btn-${variant}">
+        <button type="${type}" class="flex justify-center items-center-safe gap-2 ${size} ${full} rounded-full cursor-pointer transition-all duration-800 ease-bouncy hover:scale-105 active:scale-85 disabled:opacity-50 disabled:cursor-default disabled:pointer-events-none btn-${variant}"> 
             ${iconHTML}
             <span class="btn-text font-bold text-current">${text}</span>
         </button>
@@ -53,10 +60,9 @@ class CustomButton extends BaseComponent {
 
     syncState() {
         const btn = this.querySelector('button');
-        const isLoading = this.hasAttribute('loading');
-        btn.disabled = isLoading || this.hasAttribute('disabled');
-        btn.classList.toggle('is-loading', isLoading);
-        btn.setAttribute('aria-busy', String(isLoading));
+        btn.disabled = this.hasAttribute('disabled');
+        // btn.classList.toggle('is-loading', isLoading);
+        // btn.setAttribute('aria-busy', String(isLoading));
     }
 
     async renderIcon() {

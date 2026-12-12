@@ -32,6 +32,7 @@ class CustomInput extends BaseComponent {
         const label = escapeHTML(this.getAttribute('label') || '');
         const placeholder = escapeHTML(this.getAttribute('placeholder') || '');
         const length = Number(this.getAttribute('length')) || 6;
+        
         const inputId = `custom-input-${++uid}`;
 
         let controlHTML = '';
@@ -58,7 +59,7 @@ class CustomInput extends BaseComponent {
         <div class="input-group">
             ${label ? `<label for="${inputId}" class="text-sm text-app-black">${label}</label>` : ''}
             ${controlHTML}
-            <span class="input-error" aria-live="polite"></span>
+            <span class="input-error text-app-danger font-semibold" aria-live="polite"></span>
         </div>
         `;
     }
