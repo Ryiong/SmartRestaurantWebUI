@@ -214,6 +214,9 @@
   }
 }
 @layer utilities {
+  .pointer-events-none {
+    pointer-events: none;
+  }
   .absolute {
     position: absolute;
   }
@@ -244,6 +247,9 @@
   .left-1\/2 {
     left: calc(1 / 2 * 100%);
   }
+  .-z-10 {
+    z-index: calc(10 * -1);
+  }
   .m-auto {
     margin: auto;
   }
@@ -252,6 +258,9 @@
   }
   .flex {
     display: flex;
+  }
+  .hidden {
+    display: none;
   }
   .inline-block {
     display: inline-block;
@@ -482,6 +491,9 @@
   }
   .pt-2 {
     padding-top: calc(var(--spacing) * 2);
+  }
+  .pt-3 {
+    padding-top: calc(var(--spacing) * 3);
   }
   .pt-6 {
     padding-top: calc(var(--spacing) * 6);

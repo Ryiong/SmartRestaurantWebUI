@@ -31,22 +31,59 @@
         </div>
     </header>
     <div id="auth-area" class="w-full flex justify-center items-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-        <div class="w-xs min-h-px flex flex-wrap gap-3.5 p-6 rounded-4xl bg-app-white shadow-[0_0_8px_rgba(0,0,0,0.25)]">
-            <h3>Đăng nhập</h3>
-            <div class="w-full flex flex-col gap-1">
-                <p>Email<span class="text-app-danger">*</span></p>
-                <input id="email-login" type="email" placeholder="Nhập email của bạn" class="focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="w-full flex flex-col gap-1">
-                <p>Mật khẩu<span class="text-app-danger">*</span></p>
-                <input id="password-login" type="password" placeholder="Nhập mật khẩu của bạn" class="focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <p id="login-from__error" data-error="" class="text-app-danger empty:hidden"></p>
-            <p>Chưa có tài khoản? <a class="text-app-agree font-bold">Đăng ký</a> ngay!</p>
+        <div id="auth-card" class="w-xs">
+            <div data-view="login"><login-form></login-form></div>
+            <div data-view="register" hidden><register-form></register-form></div>
+            <div data-view="otp" hidden></div>
+            <p id="auth-message" class="pt-3 text-sm text-center empty:hidden" aria-live="polite"></p>
         </div>
     </div>
-    <div id="bg-auth" class="w-screen h-screen absolute bottom-0">
+    <div id="bg-auth" class="w-screen h-screen absolute bottom-0 -z-10 pointer-events-none">
     </div>
+    <script type="module">
+        import '../statics/js/forms/LoginForm.js';
+        import '../statics/js/forms/RegisterForm.js';
+        import '../statics/js/forms/OTPForm.js';
+
+        const card = document.querySelector('#auth-card');
+        const message = document.querySelector('#auth-message');
+        const views = card.querySelectorAll('[data-view]');
+
+        const BOUNCY = 'linear(0, .107, .367, .689, .99, 1.216, 1.339, 1.361, 1.304, 1.2, 1.083, .979, .906, .871, .872, .898, .938, .981, 1.016, 1.039, 1.048, 1.045, 1.034, 1.018, 1.003, .991, .984, .982, .985, .989, .995, 1, 1.004, 1.006, 1.006, 1.005, 1.003, 1.001, 1, .998, 1)';
+
+        function showView(name) {
+            views.forEach(view => view.hidden = view.dataset.view !== name);
+            message.textContent = '';
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                card.animate([{ scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 800, easing: BOUNCY });
+            }
+        }
+
+        // Tạo mới mỗi lần để hiện đúng email nhận mã
+        function showOtp(email) {
+            const form = document.createElement('otp-form');
+            form.setAttribute('email', email);
+            card.querySelector('[data-view="otp"]').replaceChildren(form);
+            showView('otp');
+        }
+
+        // Nút và link có action: chuyển form
+        card.addEventListener('form-action', e => {
+            if (e.detail === 'login' || e.detail === 'register') showView(e.detail);
+            if (e.detail === 'resend') message.textContent = 'Đã gửi lại mã OTP'; // TODO: gọi API gửi lại mã
+        });
+
+        card.addEventListener('form-submit', e => {
+            const form = e.target;
+            // TODO: gọi API, chỉ chuyển bước khi thành công
+            if (form.localName === 'register-form') showOtp(e.detail.email);
+            if (form.localName === 'otp-form') {
+                showView('login');
+                message.textContent = 'Kích hoạt thành công, mời đăng nhập';
+            }
+            if (form.localName === 'login-form') message.textContent = 'Đang đăng nhập...';
+        });
+    </script>
 </body>
 
 </html>
