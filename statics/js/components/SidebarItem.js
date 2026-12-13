@@ -1,9 +1,9 @@
-import { BaseComponent } from './BaseComponent.js';
-import { escapeHTML } from '../utils/format.js';
-import { loadIcon } from '../utils/icon.js';
+import { BaseComponent } from "./BaseComponent.js";
+import { escapeHTML } from "../utils/format.js";
+import { loadIcon } from "../utils/icon.js";
 
 const VARIANTS = {
-    default: 'text-primary-on-accent/60 hover:bg-primary-surface hover:text-primary-on-accent aria-[current=page]:bg-primary-surface2 aria-[current=page]:text-primary-accent aria-[current=page]:font-bold',
+    default: 'text-primary-on-accent hover:bg-primary-surface aria-[current=page]:bg-primary-surface2 aria-[current=page]:text-primary-accent aria-[current=page]:font-bold',
     danger: 'justify-center bg-app-danger text-app-on-danger font-bold hover:bg-app-danger-ov',
 };
 
@@ -23,11 +23,9 @@ class SidebarItem extends BaseComponent {
         const href = this.getAttribute('href');
         const variant = VARIANTS[this.getAttribute('variant')] || VARIANTS.default;
         const classes = `flex items-center gap-3 w-full min-h-10 px-3 rounded-xl text-left cursor-pointer transition-colors group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0 disabled:opacity-40 disabled:pointer-events-none aria-disabled:opacity-40 aria-disabled:pointer-events-none ${variant}`;
-
         const content = `
-        <span data-part="icon" aria-hidden="true" class="inline-flex shrink-0 size-5 text-current"></span>
-        <span data-part="text" class="truncate text-sm text-current font-[inherit] group-data-collapsed/sidebar:sr-only"></span>
-        `;
+            <span data-part="icon" aria-hidden="true" class="inline-flex shrink-0 size-5 text-current"></span>
+            <span data-part="text" class="truncate text-xs text-current font-semibold font-[inherit] group-data-collapsed/sidebar:sr-only"></span>`;
 
         this.classList.add('block');
         this.innerHTML = href
@@ -38,9 +36,7 @@ class SidebarItem extends BaseComponent {
     afterRender() {
         this.control.addEventListener('click', () => {
             const action = this.getAttribute('action');
-            if (action) this.dispatchEvent(new CustomEvent('sidebar-action', {
-                detail: action, bubbles: true
-            }));
+            if (action) this.dispatchEvent(new CustomEvent('sidebar-action', { detail: action, bubbles: true }));
         });
         this.syncText();
         this.syncState();
@@ -72,7 +68,8 @@ class SidebarItem extends BaseComponent {
     async renderIcon() {
         const name = this.getAttribute('icon');
         const slot = this.querySelector('[data-part="icon"]');
-        slot.innerHTML = name ? await loadIcon(name) : '';
+        const icon = name ? await loadIcon(name) : '';
+        slot.innerHTML = icon || '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>';
         const svg = slot.querySelector('svg');
         svg?.setAttribute('width', '100%');
         svg?.setAttribute('height', '100%');

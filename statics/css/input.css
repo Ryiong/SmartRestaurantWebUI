@@ -301,3 +301,11 @@
         color: var(--color-app-black);
     }
 }
+
+@layer components {
+    .btn-create {
+        background-color: var(--color-primary-surface2);
+        color: var(--color-primary-accent);
+        text-transform: uppercase;
+    }
+}

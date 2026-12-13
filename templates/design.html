@@ -15,7 +15,7 @@
         <nav class="flex flex-wrap gap-4 pt-2 text-sm"><a class="hover:underline" href="#start">Bắt đầu</a><a
                 class="hover:underline" href="#input">custom-input</a><a class="hover:underline"
                 href="#button">custom-button</a><a class="hover:underline" href="#form">BaseForm</a><a
-                class="hover:underline" href="#js">JavaScript</a></nav>
+                class="hover:underline" href="#navigation">Navigation</a><a class="hover:underline" href="#js">JavaScript</a></nav>
     </header>
 
     <main class="flex flex-col gap-10 pt-6">
@@ -353,6 +353,52 @@ form.addEventListener(&#x27;form-action&#x27;, (e) =&gt; {
 });</code></pre>
             </div>
         </section>
+        <section id="navigation" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">Navigation</h2>
+                <p class="text-gray-600">Thanh điều hướng thu nhỏ được, dùng chung từ fragments/Navigation.js. Thêm mục mới trong hằng MENU của file đó.</p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50"><tr><th class="p-2">Thành phần</th><th class="p-2">Ý nghĩa</th></tr></thead>
+                    <tbody>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">app-navigation</code></td><td class="p-2 align-top">Thanh điều hướng đầy đủ. Thuộc tính: user-name, user-role, shop-name, shop-address, active</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">data-page="id"</code></td><td class="p-2 align-top">Khối nội dung. Bấm mục có cùng id thì khối hiện ra và mục được tô sáng</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">page-change</code></td><td class="p-2 align-top">Sự kiện khi đổi khối, id nằm trong e.detail. Dùng để tải dữ liệu</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">navigation-logout</code></td><td class="p-2 align-top">Phát trước khi đăng xuất, gọi preventDefault() để tự xử lý</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">custom-sidebar, sidebar-group, sidebar-item</code></td><td class="p-2 align-top">Component nền nếu cần một thanh điều hướng khác</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex overflow-hidden rounded-xl border border-gray-200">
+                <app-navigation local target="#nav-demo" style="height: 720px"></app-navigation>
+                <div id="nav-demo" class="flex-1 min-w-0 p-4">
+<section data-page="overview" hidden><h3>Tổng quan</h3><p>Nội dung tổng quan</p></section>
+<section data-page="tables" hidden><h3>Điều phối bàn</h3><p>Nội dung điều phối bàn</p></section>
+<section data-page="orders" hidden><h3>Đơn hàng</h3><p>Nội dung đơn hàng</p></section>
+<section data-page="menu" hidden><h3>Thực đơn</h3><p>Nội dung thực đơn</p></section>
+<section data-page="storage" hidden><h3>Kho nguyên liệu</h3><p>Nội dung kho nguyên liệu</p></section>
+<section data-page="staff" hidden><h3>Nhân sự</h3><p>Nội dung nhân sự</p></section>
+<section data-page="printers" hidden><h3>Thiết lập in</h3><p>Nội dung thiết lập in</p></section>
+<section data-page="shop-settings" hidden><h3>Cài đặt cửa hàng</h3><p>Nội dung cài đặt cửa hàng</p></section>
+<section data-page="settings" hidden><h3>Cài đặt chung</h3><p>Nội dung cài đặt chung</p></section>
+                </div>
+            </div>
+            <pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;body class=&quot;flex&quot;&gt;
+    &lt;app-navigation&gt;&lt;/app-navigation&gt;
+
+    &lt;main class=&quot;flex-1 min-w-0 p-5&quot;&gt;
+        &lt;section data-page=&quot;overview&quot;&gt;...&lt;/section&gt;
+        &lt;section data-page=&quot;orders&quot; hidden&gt;...&lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;script type=&quot;module&quot;&gt;
+        import &#x27;/statics/js/fragments/Navigation.js&#x27;;
+
+        document.addEventListener(&#x27;page-change&#x27;, e =&gt; console.log(e.detail));
+    &lt;/script&gt;
+&lt;/body&gt;</code></pre>
+        </section>
         <section id="js" class="flex flex-col gap-4 scroll-mt-4">
             <div>
                 <h2 class="text-xl font-bold">Dùng với JavaScript</h2>
@@ -415,6 +461,10 @@ form.addEventListener(&#x27;form-action&#x27;, (e) =&gt; {
         import '../statics/js/components/CustomInput.js';
         import '../statics/js/components/CustomButton.js';
         import '../statics/js/forms/DemoForm.js';
+        import '../statics/js/fragments/Navigation.js';
+
+        // trang design chỉ xem thử, không đăng xuất thật
+        document.querySelector('app-navigation').addEventListener('navigation-logout', e => e.preventDefault());
 
         const form = document.querySelector('demo-form');
         const formLog = document.querySelector('#form-log');

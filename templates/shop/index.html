@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -8,18 +8,38 @@
     <link href="/statics/css/output.css" rel="stylesheet">
 </head>
 
-<body>
-    <custom-sidebar>
-        <div slot="header">
+<body class="flex">
+    <app-navigation></app-navigation>
 
-        </div>
-        <sidebar-group label="Vận hành">
-        <sidebar-item icon="overview" text="Tổng quan" href="/templates/shop/index.html" active></sidebar-item>
-    </sidebar-group>
-    <div slot="footer">
-        <sidebar-item id="logout" icon="logout" text="Đăng xuất" variant="danger" action="logout"></sidebar-item>
-    </div>
-    </custom-sidebar>
+    <main class="flex-1 min-w-0 p-5">
+        <section data-page="overview" hidden>
+            <h2>Tổng quan</h2>
+        </section>
+        <section data-page="tables" hidden>
+            <h2>Điều phối bàn</h2>
+        </section>
+        <section data-page="orders" hidden>
+            <h2>Đơn hàng</h2>
+        </section>
+        <section data-page="menu" hidden>
+            <h2>Thực đơn</h2>
+        </section>
+        <section data-page="storage" hidden>
+            <h2>Kho nguyên liệu</h2>
+        </section>
+        <section data-page="staff" hidden>
+            <h2>Nhân sự</h2>
+        </section>
+        <section data-page="printers" hidden>
+            <h2>Thiết lập in</h2>
+        </section>
+        <section data-page="shop-settings" hidden>
+            <h2>Cài đặt cửa hàng</h2>
+        </section>
+        <section data-page="settings" hidden>
+            <h2>Cài đặt chung</h2>
+        </section>
+    </main>
 
     <script type="module" src="/statics/js/fragments/ShopIndex.js"></script>
 </body>
