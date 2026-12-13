@@ -1,4 +1,5 @@
 import '../components/CustomButton.js';
+import '../components/SidebarCustom.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { LOGIN_URL } from '../config.js';
 

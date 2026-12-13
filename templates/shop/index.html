@@ -5,11 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shop</title>
+    <link href="/statics/css/output.css" rel="stylesheet">
 </head>
 
 <body>
-    <p id="user-name"></p>
-    <custom-button id="logout" variant="cancel" text="Đăng xuất"></custom-button>
+    <custom-sidebar>
+        <div slot="header">
+
+        </div>
+        <sidebar-group label="Vận hành">
+        <sidebar-item icon="overview" text="Tổng quan" href="/templates/shop/index.html" active></sidebar-item>
+    </sidebar-group>
+    <div slot="footer">
+        <sidebar-item id="logout" icon="logout" text="Đăng xuất" variant="danger" action="logout"></sidebar-item>
+    </div>
+    </custom-sidebar>
 
     <script type="module" src="/statics/js/fragments/ShopIndex.js"></script>
 </body>
