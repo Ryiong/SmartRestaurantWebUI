@@ -23,9 +23,7 @@ export const AuthServices = {
     },
 
     resendOtp(email) {
-        return request('POST', '/auth/activate-account', {
-            body: { email, code }
-        });
+        return request('POST', '/auth/resend-otp', { rawBody: email });
     },
 
     async login({ email, password }) {

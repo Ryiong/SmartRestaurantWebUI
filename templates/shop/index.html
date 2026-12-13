@@ -9,36 +9,30 @@
 </head>
 
 <body class="flex">
-    <app-navigation></app-navigation>
+    <app-navigation shop-status="loading"></app-navigation>
 
-    <main class="flex-1 min-w-0 p-5">
-        <section data-page="overview" hidden>
-            <h2>Tổng quan</h2>
-        </section>
-        <section data-page="tables" hidden>
-            <h2>Điều phối bàn</h2>
-        </section>
-        <section data-page="orders" hidden>
-            <h2>Đơn hàng</h2>
-        </section>
-        <section data-page="menu" hidden>
-            <h2>Thực đơn</h2>
-        </section>
-        <section data-page="storage" hidden>
-            <h2>Kho nguyên liệu</h2>
-        </section>
-        <section data-page="staff" hidden>
-            <h2>Nhân sự</h2>
-        </section>
-        <section data-page="printers" hidden>
-            <h2>Thiết lập in</h2>
-        </section>
-        <section data-page="shop-settings" hidden>
-            <h2>Cài đặt cửa hàng</h2>
-        </section>
-        <section data-page="settings" hidden>
-            <h2>Cài đặt chung</h2>
-        </section>
+    <main class="flex-1 min-w-0">
+        <page-layout data-page="overview" heading="Tổng quan">
+            <status-panel status="loading"></status-panel>
+            <div data-when="active" hidden>
+                <!-- dữ liệu tổng quan -->
+            </div>
+        </page-layout>
+        <page-layout data-page="tables" heading="Điều phối bàn" hidden></page-layout>
+        <page-layout data-page="orders" heading="Đơn hàng" hidden></page-layout>
+        <page-layout data-page="menu" heading="Thực đơn" hidden></page-layout>
+        <page-layout data-page="storage" heading="Kho nguyên liệu" hidden></page-layout>
+        <page-layout data-page="staff" heading="Nhân sự" hidden></page-layout>
+        <page-layout data-page="printers" heading="Thiết lập in" hidden></page-layout>
+        <page-layout data-page="shop-settings" heading="Cài đặt cửa hàng" hidden>
+            <shop-form mode="edit"></shop-form>
+            <p data-message="edit" class="max-w-md empty:hidden" aria-live="polite"></p>
+        </page-layout>
+        <page-layout data-page="settings" heading="Cài đặt chung" hidden></page-layout>
+        <page-layout data-page="create-shop" heading="Thêm cửa hàng" hidden>
+            <shop-form></shop-form>
+            <p data-message="create" class="max-w-md empty:hidden" aria-live="polite"></p>
+        </page-layout>
     </main>
 
     <script type="module" src="/statics/js/fragments/ShopIndex.js"></script>

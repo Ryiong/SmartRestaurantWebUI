@@ -309,3 +309,24 @@
         text-transform: uppercase;
     }
 }
+
+@layer utilities {
+    ::-webkit-scrollbar {
+        width: 0.2rem;
+        height: 0.2rem;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-primary-tint);
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-primary-on-tint);
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        opacity: 0.8;
+    }
+}

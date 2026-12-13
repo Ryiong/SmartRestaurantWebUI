@@ -46,6 +46,26 @@ function showOtp(email) {
     showView('otp');
 }
 
+async function login(email, password) {
+    try {
+        await AuthServices.login({ email, password });
+    } catch (error) {
+        if (error.status !== 409) throw error;
+        try {
+            await AuthServices.resendOtp(email);
+        } catch (resendError) {
+            if (resendError.status !== 429) throw error;
+            showOtp(email);
+            notify(resendError.message, true);
+            return;
+        }
+        showOtp(email);
+        notify('Tài khoản chưa kích hoạt, mã OTP mới đã được gửi');
+        return;
+    }
+    location.href = SHOP_URL;
+}
+
 card.addEventListener('form-action', e => {
     if (e.detail === 'login' || e.detail === 'register') showView(e.detail);
     if (e.detail === 'resend') {
@@ -62,8 +82,7 @@ card.addEventListener('form-submit', e => {
 
     run(form, async () => {
         if (form.localName === 'login-form') {
-            await AuthServices.login({ email: data.email.trim(), password: data.password });
-            location.href = SHOP_URL;
+            await login(data.email.trim(), data.password);
         }
         if (form.localName === 'register-form') {
             const email = data.email.trim();
