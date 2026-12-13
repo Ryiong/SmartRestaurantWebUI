@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="../statics/css/output.css" rel="stylesheet">
 </head>
 
@@ -40,50 +39,9 @@
     </div>
     <div id="bg-auth" class="w-screen h-screen absolute bottom-0 -z-10 pointer-events-none">
     </div>
-    <script type="module">
-        import '../statics/js/forms/LoginForm.js';
-        import '../statics/js/forms/RegisterForm.js';
-        import '../statics/js/forms/OTPForm.js';
 
-        const card = document.querySelector('#auth-card');
-        const message = document.querySelector('#auth-message');
-        const views = card.querySelectorAll('[data-view]');
+    <script type="module" src="../statics/js/fragments/Auth.js"></script>
 
-        const BOUNCY = 'linear(0, .107, .367, .689, .99, 1.216, 1.339, 1.361, 1.304, 1.2, 1.083, .979, .906, .871, .872, .898, .938, .981, 1.016, 1.039, 1.048, 1.045, 1.034, 1.018, 1.003, .991, .984, .982, .985, .989, .995, 1, 1.004, 1.006, 1.006, 1.005, 1.003, 1.001, 1, .998, 1)';
-
-        function showView(name) {
-            views.forEach(view => view.hidden = view.dataset.view !== name);
-            message.textContent = '';
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                card.animate([{ scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 800, easing: BOUNCY });
-            }
-        }
-
-        // Tạo mới mỗi lần để hiện đúng email nhận mã
-        function showOtp(email) {
-            const form = document.createElement('otp-form');
-            form.setAttribute('email', email);
-            card.querySelector('[data-view="otp"]').replaceChildren(form);
-            showView('otp');
-        }
-
-        // Nút và link có action: chuyển form
-        card.addEventListener('form-action', e => {
-            if (e.detail === 'login' || e.detail === 'register') showView(e.detail);
-            if (e.detail === 'resend') message.textContent = 'Đã gửi lại mã OTP'; // TODO: gọi API gửi lại mã
-        });
-
-        card.addEventListener('form-submit', e => {
-            const form = e.target;
-            // TODO: gọi API, chỉ chuyển bước khi thành công
-            if (form.localName === 'register-form') showOtp(e.detail.email);
-            if (form.localName === 'otp-form') {
-                showView('login');
-                message.textContent = 'Kích hoạt thành công, mời đăng nhập';
-            }
-            if (form.localName === 'login-form') message.textContent = 'Đang đăng nhập...';
-        });
-    </script>
 </body>
 
 </html>
