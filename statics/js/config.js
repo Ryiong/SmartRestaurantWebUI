@@ -1,4 +1,4 @@
-// Để trống để đi qua proxy của Vite (vite.config.js)
+
 const API_ORIGIN = '';
 export const BASE_URL = `${API_ORIGIN}/smart-restaurant/v1`
 

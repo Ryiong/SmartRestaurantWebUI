@@ -1,6 +1,7 @@
 import '../components/PageLayout.js';
 import '../components/StatusPanel.js';
 import '../forms/ShopForm.js';
+import '../components/AppModal.js';
 import './Navigation.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
@@ -13,6 +14,8 @@ const navigation = document.querySelector('app-navigation');
 const panel = document.querySelector('status-panel');
 const createForm = document.querySelector('shop-form:not([mode])');
 const editForm = document.querySelector('shop-form[mode="edit"]');
+const createModal = document.querySelector('app-modal[data-modal="create"]');
+const editModal = document.querySelector('app-modal[data-modal="edit"]');
 
 let shops = [];
 let selected = null;
@@ -37,8 +40,9 @@ function setStatus(status, reason) {
     navigation.setAttribute('shop-status', status);
     panel.setAttribute('status', status);
     panel.setAttribute('reason', reason ?? '');
-    panel.hidden = status === 'active';
-    document.querySelector('[data-when="active"]').hidden = status !== 'active';
+    const data = document.querySelector('[data-when="active"]');
+    data.hidden = status !== 'active';
+    panel.hidden = status === 'active' && data.childElementCount > 0;
     document.querySelectorAll('page-layout').forEach(page => {
         page.setAttribute('status', status);
         page.setAttribute('shop-name', selected?.name ?? '');
@@ -63,7 +67,16 @@ function notify(name, text, isError = false) {
 function openCreate() {
     createForm.fill();
     notify('create', '');
-    location.hash = 'create-shop';
+    createModal.open();
+}
+
+function openEdit() {
+    if (!selected) {
+        return;
+    }
+    editForm.fill(selected);
+    notify('edit', '');
+    editModal.open();
 }
 
 async function save(form, name, task) {
@@ -81,17 +94,38 @@ async function save(form, name, task) {
 document.addEventListener('shop-create', openCreate);
 document.addEventListener('shop-select', e => {
     selectShop(e.detail);
-    location.hash = 'overview';
+    navigation.open('overview');
+});
+document.addEventListener('sidebar-action', e => {
+    if (e.detail === 'popupL:shop-settings') {
+        openEdit();
+    }
+});
+document.addEventListener('panel-link', e => {
+    if (e.detail === 'shop-settings') {
+        openEdit();
+    }
+    else {
+        navigation.open(e.detail);
+    }
 });
 createForm.addEventListener('form-action', e => {
-    if (e.detail === 'cancel') location.hash = 'overview';
+    if (e.detail === 'cancel') {
+        createModal.close();
+    }
+});
+editForm.addEventListener('form-action', e => {
+    if (e.detail === 'cancel') {
+        editModal.close();
+    }
 });
 createForm.addEventListener('form-submit', () => save(createForm, 'create', async () => {
     const shop = await ShopServices.create(createForm.data);
     shops = [...shops, shop];
     createForm.fill();
     selectShop(shop.id);
-    location.hash = 'overview';
+    createModal.close();
+    navigation.open('overview');
 }));
 editForm.addEventListener('form-submit', () => save(editForm, 'edit', async () => {
     const updated = await ShopServices.update(selected.id, editForm.data);
@@ -111,7 +145,7 @@ async function start() {
         selectShop(readShopId());
     } catch (error) {
         if (error.status === 401) {
-            AuthServices.clearSession();
+            AuthServices.clearSeason();
             return toLogin();
         }
         panel.setAttribute('status', 'error');

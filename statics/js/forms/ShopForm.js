@@ -18,7 +18,10 @@ class ShopForm extends BaseForm {
         const edit = this.getAttribute('mode') === 'edit';
         this.formTitle = edit ? 'Thông tin cửa hàng' : 'Tạo cửa hàng';
         this.buttons = edit
-            ? [{ text: 'Lưu thay đổi', type: 'submit', full: true }]
+            ? [
+                { text: 'Lưu thay đổi', type: 'submit', full: true },
+                { text: 'Đóng', variant: 'cancel', action: 'cancel', full: true},
+            ]
             : [
                 { text: 'Tạo cửa hàng', type: 'submit', full: true },
                 { text: 'Huỷ', variant: 'cancel', action: 'cancel', full: true },

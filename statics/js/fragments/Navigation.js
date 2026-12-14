@@ -24,13 +24,12 @@ const MENU = [
     },
     {
         label: 'Cài đặt', items: [
-            { id: 'shop-settings', text: 'Cài đặt cửa hàng', icon: 'shop-setting' },
+            { id: 'shop-settings', text: 'Cài đặt cửa hàng', icon: 'shop-setting', popup: true },
             { id: 'settings', text: 'Cài đặt chung', icon: 'setting' },
         ]
     },
 ];
 
-// Mục vẫn bấm được khi cửa hàng chưa hoạt động. Không có shop-status thì coi như đang hoạt động
 const ALLOWED = {
     loading: ['overview', 'settings'],
     none: ['overview', 'settings'],
@@ -39,8 +38,7 @@ const ALLOWED = {
     locked: ['overview', 'shop-settings', 'settings'],
 };
 
-// trang không nằm trong menu, luôn mở được
-const HIDDEN_PAGES = ['create-shop'];
+const PAGE_KEY = 'sr:page';
 
 const TEXTS = {
     'user-name': 'Tên người đăng nhập',
@@ -55,10 +53,18 @@ class AppNavigation extends BaseComponent {
     }
 
     attributeChangedCallback(name, oldValue, value) {
-        if (!this._rendered) return;
-        if (name === 'active') this.highlight(value);
-        else if (name === 'shop-status') this.syncAccess();
-        else this.syncText(name);
+        if (!this._rendered) {
+            return;
+        }
+        if (name === 'active') {
+            this.highlight(value);
+        }
+        else if (name === 'shop-status') {
+            this.syncAccess();
+        }
+        else {
+            this.syncText(name);
+        }
     }
 
     get pages() {
@@ -71,10 +77,10 @@ class AppNavigation extends BaseComponent {
         const base = this.pages.length ? '' : SHOP_URL;
         const groups = MENU.map(group => `
             <sidebar-group label="${escapeHTML(group.label)}">
-                ${group.items.map(item => `<sidebar-item data-id="${item.id}" icon="${item.icon}" text="${escapeHTML(item.text)}" href="${base}#${item.id}"></sidebar-item>`).join('')}
+                ${group.items.map(item => `<sidebar-item data-id="${item.id}" icon="${item.icon}" text="${escapeHTML(item.text)}" ${item.popup ? `action="popup:${item.id}"` : `href="${base}#${item.id}"`}></sidebar-item>`).join('')}
             </sidebar-group>`).join('');
 
-        this.classList.add('block', 'shrink-0', 'sticky', 'top-0', 'h-dvh', 'z-40'); // z để popup nằm trên nội dung
+        this.classList.add('block', 'shrink-0', 'sticky', 'top-0', 'h-dvh', 'z-40'); 
         this.innerHTML = `
         <custom-sidebar class="h-full!">
             <div slot="header" class="flex flex-col gap-3">
@@ -105,19 +111,34 @@ class AppNavigation extends BaseComponent {
             const item = e.target.closest('sidebar-item[data-id]');
             if (item && this.hasAttribute('local')) {
                 e.preventDefault();
-                this.show(item.dataset.id);
+                if (item.getAttribute('action') || !this.isAllowed(item.dataset.id)) {
+                    return;
+                }
+                this.open(item.dataset.id);
             }
         });
         this.addEventListener('sidebar-action', e => {
-            if (e.detail === 'logout') this.logout();
+            if (e.detail === 'logout') {
+                this.logout();
+            }
         });
 
         if (this.pages.length && !this.hasAttribute('local')) {
-            this.onHashChange = () => this.show(location.hash.slice(1));
+            this.onHashChange = () => {
+                this.show(location.hash.slice(1));
+            }
             window.addEventListener('hashchange', this.onHashChange);
             this.onHashChange();
         } else if (this.pages.length) {
-            this.show(this.getAttribute('active'));
+            if (location.hash) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            try {
+                this.wanted = sessionStorage.getItem(PAGE_KEY);
+            }
+            catch { }
+            this.wanted ||= this.getAttribute('active');
+            this.show(this.wanted);
         } else {
             this.highlight(this.getAttribute('active'));
         }
@@ -126,15 +147,15 @@ class AppNavigation extends BaseComponent {
 
     isAllowed(id) {
         const allowed = ALLOWED[this.getAttribute('shop-status')];
-        return !allowed || allowed.includes(id) || HIDDEN_PAGES.includes(id);
+        return !allowed || allowed.includes(id);
     }
 
-    /** Khoá các mục theo trạng thái cửa hàng, rồi mở lại đúng trang trên URL */
     syncAccess() {
         this.querySelectorAll('sidebar-item[data-id]').forEach(item =>
-            item.toggleAttribute('disabled', !this.isAllowed(item.dataset.id)));
+            item.toggleAttribute('disabled', !this.isAllowed(item.dataset.id))
+        );
         if (this.pages.length) {
-            this.show(this.hasAttribute('local') ? this.current : location.hash.slice(1));
+            this.show(this.hasAttribute('local') ? this.wanted : location.hash.slice(1));
         }
     }
 
@@ -142,9 +163,20 @@ class AppNavigation extends BaseComponent {
         this.querySelector('shop-switcher').setShops(shops, selectedId);
     }
 
+    open(id) {
+        this.wanted = id;
+        try {
+            sessionStorage.setItem(PAGE_KEY, id);
+        }
+        catch { }
+        this.show(id);
+    }
+
     connectedCallback() {
         super.connectedCallback();
-        if (this.onHashChange) window.addEventListener('hashchange', this.onHashChange);
+        if (this.onHashChange) {
+            window.addEventListener('hashchange', this.onHashChange);
+        }
     }
 
     disconnectedCallback() {
@@ -153,9 +185,10 @@ class AppNavigation extends BaseComponent {
 
     show(id) {
         const pages = this.pages;
-        // trang bị khoá thì hiện trang đầu, URL giữ nguyên để mở lại khi được phép
         const current = pages.find(p => p.dataset.page === id && this.isAllowed(id)) || pages[0];
-        if (!current) return;
+        if (!current) {
+            return;
+        }
         pages.forEach(p => p.hidden = p !== current);
         this.current = current.dataset.page;
         this.highlight(current.dataset.page);
@@ -164,17 +197,22 @@ class AppNavigation extends BaseComponent {
 
     highlight(id) {
         this.querySelectorAll('sidebar-item[data-id]').forEach(item =>
-            item.toggleAttribute('active', item.dataset.id === id));
+            item.toggleAttribute('active', item.dataset.id === id)
+        );
     }
 
     syncText(name) {
         const element = this.querySelector(`[data-text="${name}"]`);
-        if (element) element.textContent = this.getAttribute(name) || TEXTS[name];
+        if (element) {
+            element.textContent = this.getAttribute(name) || TEXTS[name];
+        }
     }
 
     async logout() {
         const event = new CustomEvent('navigation-logout', { bubbles: true, cancelable: true });
-        if (!this.dispatchEvent(event)) return;
+        if (!this.dispatchEvent(event)) {
+            return;
+        }
         try {
             await AuthServices.logout();
         } catch (error) {
