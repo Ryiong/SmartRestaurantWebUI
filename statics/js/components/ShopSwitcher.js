@@ -102,7 +102,7 @@ class ShopSwitcher extends BaseComponent {
         this.part('address').textContent = selected?.address || 'Địa chỉ quán ăn';
         this.part('trigger').title = name;
         this.part('group').hidden = !shops.length;
-        this.part('list').innerHTML = shop.map(shop => `
+        this.part('list').innerHTML = shops.map(shop => `
         <button type="button" role="menuitemradio" data-id="${Number(shop.id)}" aria-checked="${shop.id === selectedId}" class="${ITEM}">
             <span aria-hidden="true" class="w-4 shrink-0 text-center text-current!">
                 ${shop.id === selectedId ? '✓' : ''}

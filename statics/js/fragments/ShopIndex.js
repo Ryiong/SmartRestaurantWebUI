@@ -97,7 +97,7 @@ document.addEventListener('shop-select', e => {
     navigation.open('overview');
 });
 document.addEventListener('sidebar-action', e => {
-    if (e.detail === 'popupL:shop-settings') {
+    if (e.detail === 'popup:shop-settings') {
         openEdit();
     }
 });

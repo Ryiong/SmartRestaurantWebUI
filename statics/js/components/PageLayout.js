@@ -1,4 +1,5 @@
 import { BaseComponent } from './BaseComponent.js';
+import { ASSETS } from '../utils/format.js';
 
 const BADGES = {
     active: ['Hoạt động', 'bg-app-success text-app-on-success'],
@@ -32,6 +33,19 @@ class PageLayout extends BaseComponent {
         this.syncHeader();
     }
 
+    // cùng file với hình ở status-panel, chưa có file thì dùng shop.svg
+    badgeIcon(status) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.className = 'size-3 shrink-0';
+        image.onerror = () => {
+            image.onerror = null;
+            image.src = `${ASSETS}/shop.svg`;
+        };
+        image.src = `${ASSETS}/state-${status}.svg`;
+        return image;
+    }
+
     syncHeader() {
         const shop = this.getAttribute('shop-name');
         const heading = this.getAttribute('heading') || '';
@@ -39,9 +53,9 @@ class PageLayout extends BaseComponent {
 
         const badge = this.querySelector('[data-part="badge"]');
         const [text, color] = BADGES[this.getAttribute('status')] ?? ['', ''];
-        badge.textContent = text;
         badge.hidden = !text;
-        badge.className = `shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold uppercase ${color}`;
+        badge.className = `inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase ${color}`;
+        if (text) badge.replaceChildren(this.badgeIcon(this.getAttribute('status')), text);
     }
 }
 

@@ -80,7 +80,7 @@ class AppNavigation extends BaseComponent {
                 ${group.items.map(item => `<sidebar-item data-id="${item.id}" icon="${item.icon}" text="${escapeHTML(item.text)}" ${item.popup ? `action="popup:${item.id}"` : `href="${base}#${item.id}"`}></sidebar-item>`).join('')}
             </sidebar-group>`).join('');
 
-        this.classList.add('block', 'shrink-0', 'sticky', 'top-0', 'h-dvh', 'z-40'); 
+        this.classList.add('block', 'shrink-0', 'sticky', 'top-0', 'left-0', 'bottom-0', 'h-dvh', 'z-40'); 
         this.innerHTML = `
         <custom-sidebar class="h-full!">
             <div slot="header" class="flex flex-col gap-3">

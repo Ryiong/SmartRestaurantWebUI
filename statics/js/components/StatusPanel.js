@@ -12,22 +12,22 @@ const STATES = {
     pending: {
         title: 'Đang chờ duyệt',
         text: 'Cửa hàng sẽ được đưa vào hoạt động và các tính năng sẽ được mở khoá sau khi quản trị viên phê duyệt cửa hàng',
-        link: ['#shop-settings', 'Xem thông tin cửa hàng'],
+        link: ['shop-settings', 'Xem thông tin cửa hàng'],
     },
     rejected: {
         title: 'Cửa hàng bị từ chối',
         text: 'Tất cả các chức năng không khả dụng. Vui lòng mở cài đặt cửa hàng để điều chỉnh thông tin theo lý do để quản trị viên xét duyệt lại',
-        link: ['#shop-settings', 'Chỉnh sửa thông tin cửa hàng'],
+        link: ['shop-settings', 'Chỉnh sửa thông tin cửa hàng'],
     },
     locked: {
         title: 'Cửa hàng đã bị khoá',
         text: 'Tất cả các chức năng không khả dụng. Vui lòng liên hệ quản trị viên',
-        link: ['#shop-settings', 'Xem thông tin cửa hàng'],
+        link: ['shop-settings', 'Xem thông tin cửa hàng'],
     },
     active: {
         title: 'Cửa hàng đang hoạt động',
         text: 'Mọi tính năng đã được mở khoá. Bắt đầu bằng việc sắp xếp bàn cho quán của bạn',
-        link: ['#tables', 'Đi đến điều phối bàn'],
+        link: ['tables', 'Đi đến điều phối bàn'],
     },
 };
 
