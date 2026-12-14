@@ -14,7 +14,7 @@ class CustomInput extends BaseComponent {
                 .map(input => input.value)
                 .join('');
         }
-        return this.querySelector('input')?.value || '';
+        return this.querySelector('input, textarea')?.value || '';
     }
 
     set value(val) {
@@ -22,7 +22,7 @@ class CustomInput extends BaseComponent {
         if (this.mode === 'otp') {
             this.querySelectorAll('.otp-box').forEach((box, i) => box.value = str[i] || '');
         } else {
-            const input = this.querySelector('input');
+            const input = this.querySelector('input, textarea');
             if (input) input.value = str;
         }
     }
@@ -54,6 +54,8 @@ class CustomInput extends BaseComponent {
                 `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} ${required} class="otp-box w-10 h-12 text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-app-agree" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
             ).join('');
             controlHTML = `<div class="flex gap-2 justify-center">${boxes}</div>`;
+        } else if (mode === 'textarea') {
+            controlHTML = `<textarea id="${inputId}" ${required} rows="4" maxlength="500" class="w-full rounded-md border border-app-control bg-app-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-app-agree" placeholder="${placeholder}"></textarea>`;
         } else {
             controlHTML = `<input id="${inputId}" ${required} class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
         }

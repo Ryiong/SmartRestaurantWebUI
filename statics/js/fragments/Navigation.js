@@ -30,6 +30,22 @@ const MENU = [
     },
 ];
 
+const ADMIN_MENU = [
+    {
+        items: [
+            { id: 'overview', text: 'Tổng quan', icon: 'overview' },
+            { id: 'shops', text: 'Quản lý cửa hàng', icon: 'shop' },
+            { id: 'users', text: 'Quản lý người dùng', icon: 'staff' },
+        ]
+    },
+    {
+        label: 'Cài đặt', items: [
+            { id: 'logs', text: 'Nhật ký hoạt động', icon: 'timeline' },
+            { id: 'settings', text: 'Cài đặt chung', icon: 'setting' },
+        ]
+    },
+];
+
 const ALLOWED = {
     loading: ['overview', 'settings'],
     none: ['overview', 'settings'],
@@ -75,8 +91,9 @@ class AppNavigation extends BaseComponent {
 
     render() {
         const base = this.pages.length ? '' : SHOP_URL;
-        const groups = MENU.map(group => `
-            <sidebar-group label="${escapeHTML(group.label)}">
+        const admin = this.getAttribute('variant') === 'admin';
+        const groups = (admin ? ADMIN_MENU : MENU).map(group => `
+            <sidebar-group label="${escapeHTML(group.label ?? '')}">
                 ${group.items.map(item => `<sidebar-item data-id="${item.id}" icon="${item.icon}" text="${escapeHTML(item.text)}" ${item.popup ? `action="popup:${item.id}"` : `href="${base}#${item.id}"`}></sidebar-item>`).join('')}
             </sidebar-group>`).join('');
 
@@ -88,10 +105,10 @@ class AppNavigation extends BaseComponent {
                     ${LOGO}
                     <div class="min-w-0 flex-1 ${HIDE}">
                         <p class="truncate font-bold text-primary-on-accent">Smart Restaurant</p>
-                        <p class="truncate text-xs text-primary-on-accent">Không gian vận hành</p>
+                        <p class="truncate text-xs text-primary-on-accent">${admin ? 'Trung tâm quản lý' : 'Không gian vận hành'}</p>
                     </div>
                 </div>
-                <shop-switcher></shop-switcher>
+                ${admin ? '' : '<shop-switcher></shop-switcher>'}
             </div>
             ${groups}
             <div slot="footer" class="flex flex-col gap-2">
@@ -134,7 +151,7 @@ class AppNavigation extends BaseComponent {
                 history.replaceState(null, '', location.pathname + location.search);
             }
             try {
-                this.wanted = sessionStorage.getItem(PAGE_KEY);
+                this.wanted = sessionStorage.getItem(this.pageKey);
             }
             catch { }
             this.wanted ||= this.getAttribute('active');
@@ -163,10 +180,14 @@ class AppNavigation extends BaseComponent {
         this.querySelector('shop-switcher').setShops(shops, selectedId);
     }
 
+    get pageKey() {
+        return this.getAttribute('variant') === 'admin' ? `${PAGE_KEY}:admin` : PAGE_KEY;
+    }
+
     open(id) {
         this.wanted = id;
         try {
-            sessionStorage.setItem(PAGE_KEY, id);
+            sessionStorage.setItem(this.pageKey, id);
         }
         catch { }
         this.show(id);

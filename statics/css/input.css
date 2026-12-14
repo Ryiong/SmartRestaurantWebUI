@@ -366,3 +366,31 @@
         .sr-art g[class] { animation: none !important; }
     }
 }
+
+/* Cài đặt hiển thị (utils/appearance.js). Không đặt trong @layer để thắng được utility */
+[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary-bg: #16120F;
+    --color-primary-tint: #302923;
+    --color-primary-on-tint: #C9B8AA;
+    --color-app-black: #F2ECE4;
+    --color-app-control: #4A4038;
+    --color-app-cancel: #3A332D;
+
+    body { color: var(--color-app-black); }
+    .bg-app-white, .bg-app-white\/85, input, select, textarea { background-color: #231D18; }
+    .text-primary-surface, .text-primary-accent:not(.bg-primary-surface2, .btn-create) { color: #F3DFC8; }
+    .bg-primary-control { background-color: #4A3B22; color: #F6E7C4; }
+    ::backdrop { background-color: rgb(0 0 0 / .6) !important; }
+    /* giữ nguyên màu file SVG, chỉ lót nền sáng phía sau */
+    status-panel img { background-color: #F2ECE4; border-radius: 2rem; padding: 1rem; }
+    [data-part="badge"].bg-primary-tint img { filter: invert(1); }
+}
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after,
+[data-motion="off"] ::backdrop {
+    animation: none !important;
+    transition: none !important;
+}

@@ -1,6 +1,7 @@
 import { BaseComponent } from './BaseComponent.js';
 import './CustomButton.js';
 import { ASSETS } from '../utils/format.js';
+import { setArt } from '../utils/appearance.js';
 
 const STATES = {
     loading: { title: 'Đang tải...', text: '', art: 'none' },
@@ -75,9 +76,9 @@ class StatusPanel extends BaseComponent {
             image.className = 'h-56 max-w-full';
             image.onerror = () => {
                 image.onerror = null;
-                image.src = `${ASSETS}/shop.svg`;
+                setArt(image, `${ASSETS}/shop.svg`);
             };
-            image.src = `${ASSETS}/state-${art}.svg`;
+            setArt(image, `${ASSETS}/state-${art}.svg`);
             part('icon').replaceChildren(image);
         }
         part('title').textContent = state.title;

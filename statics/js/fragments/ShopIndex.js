@@ -1,11 +1,12 @@
 import '../components/PageLayout.js';
 import '../components/StatusPanel.js';
 import '../forms/ShopForm.js';
+import '../components/AppSettings.js';
 import '../components/AppModal.js';
 import './Navigation.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
-import { LOGIN_URL } from '../config.js';
+import { LOGIN_URL, ADMIN_URL } from '../config.js';
 
 const SHOP_KEY = 'sr:shopId';
 const ROLES = { ROLE_OWNER: 'Chủ cửa hàng', ROLE_ADMIN: 'Quản trị viên', ROLE_STAFF: 'Nhân viên' };
@@ -138,6 +139,7 @@ async function start() {
     if (!AuthServices.isLoggedIn()) return toLogin();
     try {
         const user = await AuthServices.me();
+        if (user.type === 'ADMIN') return location.replace(ADMIN_URL);
         const role = user.roleResponses?.[0]?.name;
         navigation.setAttribute('user-name', user.name);
         navigation.setAttribute('user-role', ROLES[role] ?? role ?? '');

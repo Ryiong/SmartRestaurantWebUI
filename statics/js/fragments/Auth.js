@@ -1,8 +1,9 @@
+import { motionEnabled } from '../utils/appearance.js';
 import '../forms/LoginForm.js';
 import '../forms/RegisterForm.js';
 import '../forms/OTPForm.js';
 import { AuthServices } from '../services/AuthServices.js';
-import { SHOP_URL } from '../config.js';
+import { SHOP_URL, ADMIN_URL } from '../config.js';
 import { BOUNCY } from '../utils/format.js';
 
 let otpEmail = '';
@@ -33,7 +34,7 @@ async function run(form, task) {
 function showView(name) {
     views.forEach(view => view.hidden = view.dataset.view !== name);
     notify('');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (motionEnabled()) {
         card.animate([{ scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 800, easing: BOUNCY });
     }
 }
@@ -63,7 +64,9 @@ async function login(email, password) {
         notify('Tài khoản chưa kích hoạt, mã OTP mới đã được gửi');
         return;
     }
-    location.href = SHOP_URL;
+    
+    const user = await AuthServices.me();
+    location.href = user.type === 'ADMIN' ? ADMIN_URL : SHOP_URL;
 }
 
 card.addEventListener('form-action', e => {

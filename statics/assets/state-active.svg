@@ -3,8 +3,8 @@
 @media (prefers-reduced-motion:reduce){.sva{animation:none!important}}</style>
   <defs>
     <style>
-      .cls-1{fill:#000000;stroke:#000000;stroke-width:0.75;stroke-miterlimit:10}
-      .cls-2{fill:none;stroke:#000000;stroke-width:1.5;stroke-linecap:round;stroke-miterlimit:10}
+      .cls-1{fill:#0B650D;stroke:#0B650D;stroke-width:0.75;stroke-miterlimit:10}
+      .cls-2{fill:none;stroke:#0B650D;stroke-width:1.5;stroke-linecap:round;stroke-miterlimit:10}
     </style>
   </defs>
   <title>Artboard 1</title>

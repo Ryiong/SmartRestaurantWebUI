@@ -1,5 +1,6 @@
 import { BaseComponent } from './BaseComponent.js';
 import { ASSETS } from '../utils/format.js';
+import { setArt } from '../utils/appearance.js';
 
 const BADGES = {
     active: ['Hoạt động', 'bg-app-success text-app-on-success'],
@@ -40,9 +41,9 @@ class PageLayout extends BaseComponent {
         image.className = 'size-3 shrink-0';
         image.onerror = () => {
             image.onerror = null;
-            image.src = `${ASSETS}/shop.svg`;
+            setArt(image, `${ASSETS}/shop.svg`);
         };
-        image.src = `${ASSETS}/state-${status}.svg`;
+        setArt(image, `${ASSETS}/state-${status}.svg`);
         return image;
     }
 
