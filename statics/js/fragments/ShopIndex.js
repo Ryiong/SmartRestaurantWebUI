@@ -3,6 +3,7 @@ import '../components/StatusPanel.js';
 import '../forms/ShopForm.js';
 import '../components/AppSettings.js';
 import '../components/AppModal.js';
+import '../components/ShopOverview.js';
 import './Navigation.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
@@ -57,7 +58,18 @@ function selectShop(id) {
     editForm.fill(selected ?? {});
     notify('edit', '');
     setStatus(statusOf(selected), selected?.statusReason);
+    if (statusOf(selected) === 'active') loadOverview();
 }
+
+function loadOverview() {
+    document.querySelector('shop-overview').load(selected.id);
+}
+
+let page = null;
+document.addEventListener('page-change', e => {
+    if (e.detail === 'overview' && page && page !== 'overview' && statusOf(selected) === 'active') loadOverview();
+    page = e.detail;
+});
 
 function notify(name, text, isError = false) {
     const element = document.querySelector(`[data-message="${name}"]`);

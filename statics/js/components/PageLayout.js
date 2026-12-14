@@ -22,11 +22,11 @@ class PageLayout extends BaseComponent {
         const children = [...this.childNodes];
         this.classList.add('flex', 'flex-col', 'min-h-dvh');
         this.innerHTML = `
-        <header class="sticky top-0 z-10 flex h-16 items-center justify-between gap-3 bg-app-white px-6 shadow-sm">
+        <header class="sticky top-0 z-10 flex h-16 items-center justify-between gap-3 bg-app-white px-3 sm:px-6 shadow-sm">
             <p data-part="title" class="truncate font-bold text-primary-surface"></p>
             <span data-part="badge" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold uppercase"></span>
         </header>
-        <div data-part="content" class="flex flex-1 flex-col gap-4 p-6"></div>`;
+        <div data-part="content" class="flex flex-1 flex-col gap-4 p-3 sm:p-6"></div>`;
         this.querySelector('[data-part="content"]').append(...children);
     }
 

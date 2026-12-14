@@ -394,3 +394,58 @@
     animation: none !important;
     transition: none !important;
 }
+
+input[type="checkbox"],
+[data-theme] input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.65rem;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: #E9E9EA;
+    cursor: pointer;
+    transition: background-color .25s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: .125rem;
+        left: .125rem;
+        width: 1.4rem;
+        height: 1.4rem;
+        border-radius: 9999px;
+        background: #FFFFFF;
+        box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 1px 1px rgb(0 0 0 / .16);
+        transition: transform .3s cubic-bezier(.3, 1.35, .5, 1), width .2s ease;
+    }
+
+    &:active::before { width: 1.7rem; }
+    &:checked { background-color: #34C759; }
+    &:checked::before { transform: translateX(1.1rem); }
+    &:checked:active::before { transform: translateX(.8rem); }
+    &:focus-visible { outline: 2px solid var(--color-app-agree); outline-offset: 2px; }
+    &:disabled { opacity: .5; cursor: default; }
+}
+
+[data-theme="dark"] input[type="checkbox"]:not(:checked) { background-color: #39393D; }
+[data-theme="dark"] .sr-bar-today { background-color: #F2ECE4; }
+
+@media (max-height: 720px) {
+    custom-sidebar { gap: .5rem; padding: .5rem; }
+    custom-sidebar sidebar-group,
+    custom-sidebar [data-part="items"] { gap: 0; }
+    custom-sidebar nav { gap: .5rem; scrollbar-width: none; }
+    custom-sidebar sidebar-item > * { min-height: 2rem; }
+    custom-sidebar [data-part="toggle"] { padding: .125rem; }
+    custom-sidebar [data-part="footer"] { gap: .25rem; padding-top: .5rem; }
+    custom-sidebar[collapsed] sidebar-group > span,
+    custom-sidebar[collapsed] [data-part="footer"] > div > div { display: none; }
+}
+
+@media (max-width: 639px) {
+    custom-sidebar[collapsed] sidebar-group > span,
+    custom-sidebar[collapsed] [data-part="footer"] > div > div { display: none; }
+}

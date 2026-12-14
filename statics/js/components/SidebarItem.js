@@ -68,8 +68,7 @@ class SidebarItem extends BaseComponent {
     async renderIcon() {
         const name = this.getAttribute('icon');
         const slot = this.querySelector('[data-part="icon"]');
-        const icon = name ? await loadIcon(name) : '';
-        slot.innerHTML = icon || '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>';
+        slot.innerHTML = (name && await loadIcon(name)) || await loadIcon('dot');
         const svg = slot.querySelector('svg');
         svg?.setAttribute('width', '100%');
         svg?.setAttribute('height', '100%');

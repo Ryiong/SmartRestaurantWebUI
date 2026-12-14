@@ -8,7 +8,7 @@ import { AdminServices } from '../services/AdminServices.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { LOGIN_URL, SHOP_URL } from '../config.js';
 import { escapeHTML } from '../utils/format.js';
-import { loadIcon } from '../utils/icon.js';
+import { fillIcons } from '../utils/icon.js';
 import { donutChart } from '../utils/charts.js';
 
 const $ = selector => document.querySelector(selector);
@@ -190,12 +190,7 @@ $('#confirm-ok').addEventListener('click', async () => {
 [['#shop-search', 'input'], ['#shop-status', 'change']]
     .forEach(([selector, event]) => $(selector).addEventListener(event, () => showShops(true)));
 
-document.querySelectorAll('[data-icon]').forEach(async element => {
-    element.innerHTML = await loadIcon(element.dataset.icon);
-    const svg = element.querySelector('svg');
-    svg?.setAttribute('width', '100%');
-    svg?.setAttribute('height', '100%');
-});
+fillIcons(document);
 
 function fail(error) {
     if (error.status === 401) {

@@ -17,7 +17,7 @@ const group = (title, name, options) => `
 const toggle = (name, label) => `
     <label class="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold">
         ${label}
-        <input type="checkbox" role="switch" name="${name}" class="size-5 w-5! shrink-0 accent-app-agree">
+        <input type="checkbox" role="switch" name="${name}" >
     </label>`;
 
 class AppSettings extends BaseComponent {

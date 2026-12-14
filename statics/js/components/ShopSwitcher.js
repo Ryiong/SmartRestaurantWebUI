@@ -1,7 +1,6 @@
 import { BaseComponent } from './BaseComponent.js';
 import { escapeHTML } from '../utils/format.js';
-import { CHEVRON } from '../utils/shapes.js';
-import { loadIcon } from '../utils/icon.js';
+import { fillIcons, loadIcon } from '../utils/icon.js';
 
 const ITEM = 'flex w-full shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-left text-app-black cursor-pointer outline-none hover:bg-app-agree hover:text-app-white focus:bg-app-agree focus:text-app-white';
 
@@ -22,7 +21,7 @@ class ShopSwitcher extends BaseComponent {
                 <span data-part="name" class="block truncate font-bold text-xs text-current"></span>
                 <span data-part="address" class="block truncate text-[0.65rem] text-current"></span>
             </span>
-            ${CHEVRON}
+            <span data-icon="chevron" aria-hidden="true" class="size-5 shrink-0 text-inherit"></span>
         </button>
         <div data-part="popup" role="menu" aria-label="Đổi cửa hàng" hidden class="absolute left-0 top-full z-50 mt-1.5 w-60 origin-top-left animate-[sr-pop-in_.16s_ease-out] rounded-xl border border-app-black/10 bg-app-white/85 p-1.5 shadow-2xl backdrop-blur-xl group-data-collapsed/sidebar:left-full group-data-collapsed/sidebar:top-0 group-data-collapsed/sidebar:mt-0 group-data-collapsed/sidebar:ml-4">
             <button type="button" role="menuitem" data-part="create" class="${ITEM}">
@@ -39,6 +38,7 @@ class ShopSwitcher extends BaseComponent {
     }
 
     afterRender() {
+        fillIcons(this);
         this.part('trigger').setAttribute('aria-haspopup', 'menu');
         this.part('trigger').addEventListener('click', () => this.toggle());
         this.part('create').addEventListener('click', () => this.emit('shop-create'));

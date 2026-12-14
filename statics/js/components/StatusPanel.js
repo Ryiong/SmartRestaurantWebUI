@@ -73,7 +73,7 @@ class StatusPanel extends BaseComponent {
             this.art = art;
             const image = document.createElement('img');
             image.alt = '';
-            image.className = 'h-56 max-w-full';
+            image.className = 'h-[min(14rem,30dvh)] max-w-full';
             image.onerror = () => {
                 image.onerror = null;
                 setArt(image, `${ASSETS}/shop.svg`);

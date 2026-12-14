@@ -5,6 +5,7 @@ import '../forms/OTPForm.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { SHOP_URL, ADMIN_URL } from '../config.js';
 import { BOUNCY } from '../utils/format.js';
+import { fillIcons } from '../utils/icon.js';
 
 let otpEmail = '';
 
@@ -104,3 +105,5 @@ card.addEventListener('form-submit', e => {
         }
     });
 });
+
+fillIcons(document);

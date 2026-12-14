@@ -4,7 +4,7 @@ import '../components/ShopSwitcher.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { LOGIN_URL, SHOP_URL } from '../config.js';
 import { escapeHTML } from '../utils/format.js';
-import { LOGO } from '../utils/shapes.js';
+import { fillIcons } from '../utils/icon.js';
 
 const MENU = [
     {
@@ -102,7 +102,7 @@ class AppNavigation extends BaseComponent {
         <custom-sidebar class="h-full!">
             <div slot="header" class="flex flex-col gap-3">
                 <div class="flex items-center gap-3 justify-center">
-                    ${LOGO}
+                    <span data-icon="logo" aria-hidden="true" class="size-10 shrink-0 text-inherit"></span>
                     <div class="min-w-0 flex-1 ${HIDE}">
                         <p class="truncate font-bold text-primary-on-accent">Smart Restaurant</p>
                         <p class="truncate text-xs text-primary-on-accent">${admin ? 'Trung tâm quản lý' : 'Không gian vận hành'}</p>
@@ -119,6 +119,7 @@ class AppNavigation extends BaseComponent {
                 <sidebar-item icon="logout" text="Đăng xuất" variant="danger" action="logout"></sidebar-item>
             </div>
         </custom-sidebar>`;
+        fillIcons(this);
     }
 
     afterRender() {
