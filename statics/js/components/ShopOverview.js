@@ -1,20 +1,21 @@
 import { BaseComponent } from './BaseComponent.js';
 import { DashboardServices } from '../services/DashboardServices.js';
-import { fillIcons } from '../utils/icon.js';
+import { fillIcons, loadIcon } from '../utils/icon.js';
 import { escapeHTML } from '../utils/format.js';
+
+const TABLE_REFRESH = 600000;
 
 const money = value => `${value.toLocaleString('vi-VN')} đ`;
 const number = value => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 
-const icon = name => `<span data-icon="${name}" aria-hidden="true" class="size-8 shrink-0 text-primary-on-tint"></span>`;
+const icon = name => `<span data-icon="${name}" aria-hidden="true" class="block size-8 shrink-0 text-primary-on-tint"></span>`;
 
 const card = (key, title, side) => `
-    <section data-card="${key}" class="flex flex-col gap-1 rounded-2xl border border-primary-tint bg-app-white p-4">
-        <h3 class="text-sm uppercase text-primary-on-tint">${title}</h3>
-        <div class="flex items-center justify-between gap-2">
-            <p data-value class="min-w-0 whitespace-nowrap text-xl! font-bold! @6xl:text-2xl!">…</p>${side}
-        </div>
-        <p data-note>&nbsp;</p>
+    <section data-card="${key}" class="grid grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-2 rounded-2xl border border-primary-tint bg-app-white px-4 py-3">
+        <h3 class="col-span-2 text-sm uppercase text-primary-on-tint">${title}</h3>
+        <p data-value class="col-start-1 whitespace-nowrap text-xl! font-bold! @6xl:text-2xl!">…</p>
+        <div class="col-start-2 row-span-2 row-start-2">${side}</div>
+        <p data-note class="col-start-1">&nbsp;</p>
     </section>`;
 
 const row = (label, value) => `
@@ -29,7 +30,10 @@ class ShopOverview extends BaseComponent {
         this.innerHTML = `
         <div class="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
             ${card('revenue', 'Doanh thu hôm nay', icon('money'))}
-            ${card('tables', 'Bàn đang phục vụ', '<span data-ring class="size-12 shrink-0 rounded-full mask-[radial-gradient(closest-side,transparent_72%,black_74%)]"></span>')}
+            ${card('tables', 'Bàn đang phục vụ', `<span class="relative grid size-13 shrink-0 place-items-center">
+                <span data-ring data-icon="ring" aria-hidden="true" class="absolute inset-0"></span>
+                <span data-percent class="relative text-xs! font-bold!"></span>
+            </span>`)}
             ${card('products', 'Số món đang bán', icon('dish'))}
             ${card('orders', 'Đơn hàng hôm nay', icon('order'))}
         </div>
@@ -81,16 +85,14 @@ class ShopOverview extends BaseComponent {
         };
         const failCard = key => message => this.card(key, '—', message);
 
+        this.watchTables(shopId, request);
+
         await Promise.all([
             run(DashboardServices.today(shopId), data => this.showToday(data), message => {
                 failCard('revenue')(message);
                 failCard('orders')(message);
                 this.part('report').innerHTML = row('Không tải được báo cáo', '—');
             }),
-            run(DashboardServices.tables(shopId), ({ busy, total }) => {
-                this.card('tables', busy, `${total - busy} bàn còn trống`);
-                this.ring(total ? busy / total : 0);
-            }, failCard('tables')),
             run(DashboardServices.products(shopId), ({ count, categories }) =>
                 this.card('products', count, `${categories} danh mục thực đơn`), failCard('products')),
             run(DashboardServices.revenueByDay(shopId), days => this.showChart(days),
@@ -109,9 +111,47 @@ class ShopOverview extends BaseComponent {
         ['chart', 'stock', 'report'].forEach(name => this.part(name).innerHTML = '');
     }
 
-    ring(ratio) {
-        this.querySelector('[data-ring]').style.background =
-            `conic-gradient(var(--color-primary-surface2) ${ratio * 100}%, var(--color-app-control) 0)`;
+    async watchTables(shopId, request) {
+        clearTimeout(this.tableTimer);
+        try {
+            const { busy, total } = await DashboardServices.tables(shopId);
+            if (request !== this.request) {
+                return;
+            }
+            this.card('tables', busy, `${total - busy} bàn còn trống`);
+            this.ring(total ? busy / total : 0);
+        } catch (error) {
+            console.error(error);
+            if (request !== this.request) {
+                return;
+            }
+            const value = this.querySelector('[data-card="tables"] [data-value]').textContent;
+            this.card('tables', value === '…' ? '—' : value, 'Mất kết nối, đang thử lại');
+        }
+        this.scheduleTables(shopId, request);
+    }
+
+    scheduleTables(shopId, request) {
+        this.tableTimer = setTimeout(() => {
+            if (request !== this.request || !this.isConnected) {
+                return;
+            }
+            
+            if (document.hidden || !this.checkVisibility()) {
+                this.scheduleTables(shopId, request);
+            }
+            else {
+                this.watchTables(shopId, request);
+            }
+        }, TABLE_REFRESH);
+    }
+
+    async ring(ratio) {
+        this.ratio = ratio;
+        this.querySelector('[data-percent]').textContent = `${Math.round(ratio * 100)}%`;
+        await loadIcon('ring');
+        requestAnimationFrame(() => this.querySelector('[data-progress]')
+            ?.setAttribute('stroke-dashoffset', 100 - this.ratio * 100));
     }
 
     showToday(data) {

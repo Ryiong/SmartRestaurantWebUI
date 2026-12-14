@@ -16,7 +16,7 @@ class ShopSwitcher extends BaseComponent {
         this.classList.add('block', 'relative');
         this.innerHTML = `
         <button type="button" data-part="trigger" aria-expanded="false" class="flex w-full items-center gap-2 rounded-xl bg-primary-surface px-3 py-2 text-left cursor-pointer text-primary-on-accent transition-all hover:scale-95 active:scale-90 duration-800 ease-bouncy">
-            <span data-part="icon" aria-hidden="true" class="inline-flex size-7 shrink-0"></span>
+            <span data-part="icon" aria-hidden="true" class="text-app-white inline-flex size-7 shrink-0"></span>
             <span class="min-w-0 flex-1 text-current group-data-collapsed/sidebar:hidden">
                 <span data-part="name" class="block truncate font-bold text-xs text-current"></span>
                 <span data-part="address" class="block truncate text-[0.65rem] text-current"></span>
