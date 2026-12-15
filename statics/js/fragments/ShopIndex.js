@@ -4,6 +4,13 @@ import '../forms/ShopForm.js';
 import '../components/AppSettings.js';
 import '../components/AppModal.js';
 import '../components/ShopOverview.js';
+import '../pages/ShopSettings.js';
+import '../pages/TablesPage.js';
+import '../pages/OrdersPage.js';
+import '../pages/MenuPage.js';
+import '../pages/StoragePage.js';
+import '../pages/StaffPage.js';
+import '../pages/PrintersPage.js';
 import './Navigation.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
@@ -17,7 +24,6 @@ const panel = document.querySelector('status-panel');
 const createForm = document.querySelector('shop-form:not([mode])');
 const editForm = document.querySelector('shop-form[mode="edit"]');
 const createModal = document.querySelector('app-modal[data-modal="create"]');
-const editModal = document.querySelector('app-modal[data-modal="edit"]');
 
 let shops = [];
 let selected = null;
@@ -65,8 +71,11 @@ function loadOverview() {
     document.querySelector('shop-overview').load(selected.id);
 }
 
+const PAGES = { 'shop-settings': 'shop-settings', tables: 'tables-page', orders: 'orders-page', menu: 'menu-page', storage: 'storage-page', staff: 'staff-page', printers: 'printers-page' };
+
 let page = null;
 document.addEventListener('page-change', e => {
+    if (selected && PAGES[e.detail]) document.querySelector(PAGES[e.detail]).load(selected);
     if (e.detail === 'overview' && page && page !== 'overview' && statusOf(selected) === 'active') loadOverview();
     page = e.detail;
 });
@@ -81,15 +90,6 @@ function openCreate() {
     createForm.fill();
     notify('create', '');
     createModal.open();
-}
-
-function openEdit() {
-    if (!selected) {
-        return;
-    }
-    editForm.fill(selected);
-    notify('edit', '');
-    editModal.open();
 }
 
 async function save(form, name, task) {
@@ -109,27 +109,11 @@ document.addEventListener('shop-select', e => {
     selectShop(e.detail);
     navigation.open('overview');
 });
-document.addEventListener('sidebar-action', e => {
-    if (e.detail === 'popup:shop-settings') {
-        openEdit();
-    }
-});
-document.addEventListener('panel-link', e => {
-    if (e.detail === 'shop-settings') {
-        openEdit();
-    }
-    else {
-        navigation.open(e.detail);
-    }
-});
+document.addEventListener('panel-link', e => navigation.open(e.detail));
+document.addEventListener('page-go', e => navigation.open(e.detail));
 createForm.addEventListener('form-action', e => {
     if (e.detail === 'cancel') {
         createModal.close();
-    }
-});
-editForm.addEventListener('form-action', e => {
-    if (e.detail === 'cancel') {
-        editModal.close();
     }
 });
 createForm.addEventListener('form-submit', () => save(createForm, 'create', async () => {

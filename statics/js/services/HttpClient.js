@@ -50,7 +50,8 @@ export class ApiError extends Error {
 
 export async function request(method, path, { body, rawBody, query, token } = {}) {
     const headers = { Accept: 'application/json' };
-    if (body !== undefined) {
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) {
         headers['Content-Type'] = 'application/json';
     }
     if (rawBody !== undefined) {
@@ -67,7 +68,7 @@ export async function request(method, path, { body, rawBody, query, token } = {}
         res = await fetch(url, {
             method,
             headers,
-            body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
+            body: rawBody ?? (body === undefined || form ? body : JSON.stringify(body)),
         });
     } 
     catch {

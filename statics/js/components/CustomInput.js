@@ -43,7 +43,7 @@ class CustomInput extends BaseComponent {
         if (mode === 'password') {
             controlHTML = `
             <div class="relative flex items-center">
-                <input id="${inputId}" ${required} class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="password" placeholder="${placeholder}" />
+                <input id="${inputId}" ${required} class="w-full pr-10" type="password" placeholder="${placeholder}" />
                 <button id="${inputId}-toggle" type="button" class="visibility-btn absolute right-2.5 bg-transparent border-none cursor-pointer" aria-label="Hiển thị mật khẩu">
                     <img class="visibility-icon w-5 h-5" src="${ASSETS}/eye-show.svg" alt="">
                 </button>
@@ -51,13 +51,13 @@ class CustomInput extends BaseComponent {
             `;
         } else if (mode === 'otp') {
             const boxes = Array.from({ length }, (_, i) =>
-                `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} ${required} class="otp-box w-10 h-12 text-center text-xl font-bold focus:outline-none focus:ring-2 focus:ring-app-agree" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
+                `<input ${i === 0 ? `id="${inputId}" autocomplete="one-time-code"` : ''} ${required} class="otp-box w-10 h-12 text-center text-xl font-bold" type="text" inputmode="numeric" maxlength="1" aria-label="Số thứ ${i + 1}">`
             ).join('');
             controlHTML = `<div class="flex gap-2 justify-center">${boxes}</div>`;
         } else if (mode === 'textarea') {
-            controlHTML = `<textarea id="${inputId}" ${required} rows="4" maxlength="500" class="w-full rounded-md border border-app-control bg-app-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-app-agree" placeholder="${placeholder}"></textarea>`;
+            controlHTML = `<textarea id="${inputId}" ${required} rows="4" maxlength="500" class="w-full" placeholder="${placeholder}"></textarea>`;
         } else {
-            controlHTML = `<input id="${inputId}" ${required} class="w-full focus:outline-none focus:ring-2 focus:ring-app-agree" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
+            controlHTML = `<input id="${inputId}" ${required} class="w-full" type="${escapeHTML(mode)}" placeholder="${placeholder}" />`;
         }
 
         this.innerHTML = `

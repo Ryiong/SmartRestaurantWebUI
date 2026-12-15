@@ -139,12 +139,61 @@
         color: var(--color-app-black);
     }
 
-    input {
-        border-radius: var(--radius-md);
-        background-color: var(--color-app-white);
-        border: 1px solid var(--color-app-control);
+    /* Một chuẩn chung cho mọi ô nhập */
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
         width: 100%;
-        padding: 0.35rem 0.5rem;
+        min-height: 2.5rem;
+        padding: 0.45rem 0.75rem;
+        border: 1px solid var(--color-app-control);
+        border-radius: 0.75rem;
+        background-color: var(--color-app-white);
+        color: var(--color-primary-accent);
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    select {
+        cursor: pointer;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    input[type="file"] {
+        padding-block: 0.3rem;
+    }
+
+    input[type="file"]::file-selector-button {
+        margin-right: 0.75rem;
+        padding: 0.15rem 0.75rem;
+        border-radius: 0.5rem;
+        background-color: var(--color-primary-tint);
+        cursor: pointer;
+    }
+
+    input:not([type="checkbox"], [type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--color-primary-surface2);
+        box-shadow: 0 0 0 3px var(--color-primary-control);
+    }
+
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .has-error input:not([type="checkbox"]),
+    .has-error textarea {
+        border-color: var(--color-app-danger);
     }
 
     /* iOS Safari */
@@ -153,7 +202,7 @@
         input,
         select,
         textarea {
-            font-size: 0.9rem;
+            font-size: 1rem !important;
         }
     }
 
@@ -433,7 +482,7 @@ input[type="checkbox"],
 [data-theme="dark"] input[type="checkbox"]:not(:checked) { background-color: #39393D; }
 [data-theme="dark"] .sr-bar-today { background-color: #F2ECE4; }
 
-@media (max-height: 720px) {
+@media (max-height: 960px) {
     custom-sidebar { gap: .5rem; padding: .5rem; }
     custom-sidebar sidebar-group,
     custom-sidebar [data-part="items"] { gap: 0; }

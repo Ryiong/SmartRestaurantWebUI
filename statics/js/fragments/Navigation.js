@@ -24,7 +24,7 @@ const MENU = [
     },
     {
         label: 'Cài đặt', items: [
-            { id: 'shop-settings', text: 'Cài đặt cửa hàng', icon: 'shop-setting', popup: true },
+            { id: 'shop-settings', text: 'Cài đặt cửa hàng', icon: 'shop-setting' },
             { id: 'settings', text: 'Cài đặt chung', icon: 'setting' },
         ]
     },
