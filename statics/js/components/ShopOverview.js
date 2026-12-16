@@ -2,6 +2,8 @@ import { BaseComponent } from './BaseComponent.js';
 import { DashboardServices } from '../services/DashboardServices.js';
 import { fillIcons, loadIcon } from '../utils/icon.js';
 import { escapeHTML } from '../utils/format.js';
+import { staleOrders } from '../services/StaleOrders.js';
+import { staleNotice } from '../pages/staleNotice.js';
 
 const TABLE_REFRESH = 600000;
 
@@ -28,6 +30,7 @@ class ShopOverview extends BaseComponent {
     render() {
         this.classList.add('@container', 'flex', 'flex-col', 'gap-5');
         this.innerHTML = `
+        <div data-part="stale" class="empty:hidden"></div>
         <div class="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
             ${card('revenue', 'Doanh thu hôm nay', icon('money'))}
             ${card('tables', 'Bàn đang phục vụ', `<span class="relative grid size-13 shrink-0 place-items-center">
@@ -59,6 +62,12 @@ class ShopOverview extends BaseComponent {
             </div>
         </div>`;
         fillIcons(this);
+        this.addEventListener('click', e => {
+            const target = e.target.closest('[data-act="stale"]');
+            if (!target) return;
+            document.querySelector('orders-page').date = target.dataset.id;
+            this.dispatchEvent(new CustomEvent('page-go', { detail: 'orders', bubbles: true }));
+        });
     }
 
     part(name) {
@@ -86,6 +95,7 @@ class ShopOverview extends BaseComponent {
         const failCard = key => message => this.card(key, '—', message);
 
         this.watchTables(shopId, request);
+        this.watchStale(shopId, request);
 
         await Promise.all([
             run(DashboardServices.today(shopId), data => this.showToday(data), message => {
@@ -108,7 +118,16 @@ class ShopOverview extends BaseComponent {
         ['revenue', 'tables', 'products', 'orders'].forEach(key => this.card(key, '…', ''));
         this.ring(0);
         this.part('stock-count').textContent = '…';
-        ['chart', 'stock', 'report'].forEach(name => this.part(name).innerHTML = '');
+        ['chart', 'stock', 'report', 'stale'].forEach(name => this.part(name).innerHTML = '');
+    }
+
+    async watchStale(shopId, request) {
+        try {
+            const stale = await staleOrders(shopId);
+            if (request === this.request) this.part('stale').innerHTML = staleNotice(stale);
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     async watchTables(shopId, request) {

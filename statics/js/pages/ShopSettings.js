@@ -1,8 +1,14 @@
-import { Areas, Tables, Categories } from '../services/ResourceServices.js';
+import { Areas, Tables, Categories, all } from '../services/ResourceServices.js';
 import { authorized } from '../services/HttpClient.js';
 import { ShopPage, badge, button, chips, section, table, esc } from './ui.js';
+import { permissionLabel, switches, picked } from './perms.js';
 
-const TABS = [{ id: 'info', text: 'Thông tin' }, { id: 'areas', text: 'Khu vực bàn' }, { id: 'categories', text: 'Danh mục món' }];
+const TABS = [{ id: 'info', text: 'Thông tin' }, { id: 'roles', text: 'Vai trò' }, { id: 'areas', text: 'Khu vực bàn' }, { id: 'categories', text: 'Danh mục món' }];
+
+const Roles = {
+    list: shopId => all(`/role/roles/${shopId}`, { status: 'ACTIVE' }),
+    remove: id => authorized('DELETE', `/role/${id}`),
+};
 
 const stateBadge = item => item.status === 'ACTIVE' ? badge('Đang dùng', 'success') : badge('Đã tắt');
 const rowActions = (item, extra = '') => `<div class="flex flex-wrap justify-end gap-2">${extra}${button('Sửa', 'edit', { id: item.id })}${item.status === 'ACTIVE'
@@ -40,8 +46,8 @@ class ShopSettings extends ShopPage {
             tab: id => { this.tab = id; this.area = null; this.reload(); },
             back: () => { this.area = null; this.reload(); },
             open: id => { this.area = this.data.items.find(a => a.id === id); this.reload(); },
-            add: () => this.edit({}),
-            edit: id => this.edit(this.data.items.find(i => i.id === id)),
+            add: () => this.tab === 'roles' ? this.editRole({}) : this.edit({}),
+            edit: id => this.tab === 'roles' ? this.editRole(this.data.items.find(i => i.id === id)) : this.edit(this.data.items.find(i => i.id === id)),
             remove: id => this.run(() => this.api.remove(id)),
             activate: id => this.run(() => this.api.activate(id)),
         });
@@ -52,6 +58,7 @@ class ShopSettings extends ShopPage {
     }
 
     get api() {
+        if (this.tab === 'roles') return Roles;
         if (this.tab === 'categories') return Categories;
         return this.area ? Tables : Areas;
     }
@@ -110,7 +117,13 @@ class ShopSettings extends ShopPage {
 
     draw({ items }) {
         const list = this.part('list');
-        if (this.tab === 'categories') {
+        if (this.tab === 'roles') {
+            list.innerHTML = section('Vai trò', 'Mỗi vai trò gồm một nhóm quyền. Tạo vai trò trước, rồi gán cho nhân viên ở trang Nhân viên.', button('+ Thêm vai trò', 'add', { tone: 'primary' }))
+                + table(['Vai trò', 'Quyền', ''], items.map(r => [
+                    esc(r.name), `${r.permissions?.length ?? 0} quyền`,
+                    `<div class="flex flex-wrap justify-end gap-2">${button('Sửa', 'edit', { id: r.id })}${button('Tạm ngưng', 'remove', { id: r.id, tone: 'danger' })}</div>`,
+                ]), 'Chưa có vai trò');
+        } else if (this.tab === 'categories') {
             list.innerHTML = section('Danh mục món ăn', 'Tạo danh mục trước, sau đó thêm món ở trang Thực đơn.', button('+ Thêm danh mục', 'add', { tone: 'primary' }))
                 + table(['Danh mục', 'Mô tả', 'Trạng thái', ''],
                     items.map(i => [esc(i.name), esc(i.description ?? ''), stateBadge(i), rowActions(i)]), 'Chưa có danh mục');
@@ -125,6 +138,20 @@ class ShopSettings extends ShopPage {
                     items.map(i => [esc(i.name), esc(i.description ?? ''), stateBadge(i),
                         rowActions(i, button('Cài đặt bàn', 'open', { id: i.id }))]), 'Chưa có khu vực');
         }
+    }
+
+    editRole(role) {
+        return this.run(async () => {
+            const data = await authorized('GET', '/permissions');
+            const permissions = Array.isArray(data) ? data : data?.content ?? [];
+            this.form({
+                title: role.id ? 'Sửa vai trò' : 'Thêm vai trò',
+                fields: [{ name: 'name', label: 'Tên vai trò', value: role.name, required: true }],
+                body: `<p>Quyền</p>${switches(permissions.map(p => [p.id, permissionLabel(p.name)]), (role.permissions ?? []).map(p => p.id))}`,
+                submit: ({ name }, form) => authorized(role.id ? 'PUT' : 'POST', `/role/${role.id ?? this.shop.id}`,
+                    { body: { name, permissionIds: picked(form) } }),
+            });
+        });
     }
 
     edit(item) {

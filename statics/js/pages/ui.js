@@ -38,6 +38,12 @@ export const section = (title, text, actions = '') => `
         <div class="flex flex-wrap gap-2">${actions}</div>
     </div>`;
 
+export const notice = (text, actions = '') => `
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-app-warning bg-app-warning/20 px-4 py-3 text-sm">
+        <p class="min-w-0 flex-1">${esc(text)}</p>
+        <div class="flex flex-wrap gap-2">${actions}</div>
+    </div>`;
+
 export const table = (heads, rows, empty = 'Không có dữ liệu') => `
     <div class="overflow-x-auto rounded-2xl border border-primary-tint bg-app-white">
         <table class="w-full min-w-140 text-left text-sm">

@@ -4,16 +4,20 @@ import { ShopPage, button, chips, table, modal, money, dateTime, confirmModal, e
 import { authorized } from '../services/HttpClient.js';
 import { PRINT_RULES } from './PrintersPage.js';
 import { ORDER_STATUS, orderBadge, orderTotal, activeItems, itemTable } from './orderView.js';
+import { staleOrders } from '../services/StaleOrders.js';
+import { staleNotice } from './staleNotice.js';
 
 class OrdersPage extends ShopPage {
     date = isoDate(new Date());
     status = 'ALL';
+    stale = [];
 
     afterRender() {
         super.afterRender();
         Object.assign(this.actions, {
             status: id => { this.status = id; this.draw(this.data); },
             view: id => this.view(this.data.find(o => o.id === id)),
+            stale: day => { this.date = day; this.status = 'ALL'; this.reload(); },
         });
         this.addEventListener('change', e => {
             if (e.target.name === 'date' && e.target.value) {
@@ -23,8 +27,13 @@ class OrdersPage extends ShopPage {
         });
     }
 
-    fetch() {
-        return Orders.byDate(this.shop.id, this.date);
+    async fetch() {
+        const [orders, stale] = await Promise.all([
+            Orders.byDate(this.shop.id, this.date),
+            staleOrders(this.shop.id).catch(() => []),
+        ]);
+        this.stale = stale;
+        return orders;
     }
 
     draw(orders) {
@@ -35,10 +44,15 @@ class OrdersPage extends ShopPage {
         <div class="flex flex-wrap items-center justify-between gap-3">
             ${chips(statuses, this.status, 'status')}
             <label class="flex shrink-0 items-center gap-2 text-sm whitespace-nowrap">Ngày <input type="date" name="date" value="${this.date}" class="w-44!"></label>
-        </div>` + table(['Mã đơn', 'Bàn', 'Số món', 'Tổng tiền', 'Trạng thái', ''],
-            rows.map(o => [`#${o.id}`, esc(o.table?.name ?? ''), activeItems(o).reduce((n, i) => n + i.quantity, 0),
+        </div>` + staleNotice(this.stale, this.date) + table(['Mã đơn', 'Bàn', 'Số món', 'Tổng tiền', 'Trạng thái', ''],
+            rows.map(o => [`#${o.id}`, esc(o.table?.name ?? ''), this.itemCount(o),
                 money(orderTotal(o)), orderBadge(o), button('Xem', 'view', { id: o.id })]),
             'Không có đơn hàng trong ngày này');
+    }
+
+    itemCount(order) {
+        const gone = (order.itemResponses ?? []).filter(i => i.itemStatus === 'INACTIVE').length;
+        return `${activeItems(order).reduce((n, i) => n + i.quantity, 0)}${gone ? `<br><span class="text-app-on-danger!">${gone} món đã xoá</span>` : ''}`;
     }
 
     view(order) {
