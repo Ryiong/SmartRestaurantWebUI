@@ -28,6 +28,7 @@ export const Ingredients = crud('/ingredient', 'shop');
 
 export const Documents = {
     list: shopId => all(`/inventory-document/shop/${shopId}`, { sort: 'createdAt,desc' }),
+    get: id => authorized('GET', `/inventory-document/${id}`),
     create: (shopId, body) => authorized('POST', `/inventory-document/${shopId}`, { body }),
     approve: (shopId, id) => authorized('PUT', `/inventory-document/${shopId}/approve`, { body: { id } }),
     reject: (shopId, id, rejectReason) => authorized('PUT', `/inventory-document/${shopId}/reject`, { body: { id, rejectReason } }),

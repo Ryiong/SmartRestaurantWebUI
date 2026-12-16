@@ -69,7 +69,7 @@ export function modal(html, { wide = false } = {}) {
     const element = document.createElement('app-modal');
     element.innerHTML = `<div class="flex flex-col gap-3 rounded-4xl bg-app-white p-5">${html}</div>`;
     document.body.append(element);
-    if (wide) element.dialog.classList.replace('w-[min(28rem,calc(100vw-2rem))]', 'w-[min(44rem,calc(100vw-2rem))]');
+    if (wide) element.dialog.classList.replace('w-[min(28rem,calc(100vw-2rem))]', wide === 'xl' ? 'w-[min(60rem,calc(100vw-2rem))]' : 'w-[min(44rem,calc(100vw-2rem))]');
     element.addEventListener('modal-close', () => element.remove());
     element.addEventListener('click', e => {
         if (e.target.closest('[data-act="close"]')) element.close();
@@ -81,23 +81,25 @@ export function modal(html, { wide = false } = {}) {
 function control({ name, label, type = 'text', value = '', options = [], required, step, min, max }) {
     const attrs = `name="${name}" ${required ? 'required' : ''}`;
     if (type === 'switch') {
-        return `<label class="flex items-center justify-between gap-3 text-sm">${esc(label)}<input type="checkbox" ${attrs} ${value ? 'checked' : ''}></label>`;
+        return `<label data-field="${name}" class="flex items-center justify-between gap-3 text-sm">${esc(label)}<input type="checkbox" ${attrs} ${value ? 'checked' : ''}></label>`;
     }
     const field = type === 'select'
         ? `<select ${attrs}>${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
         : type === 'textarea'
             ? `<textarea ${attrs} rows="3" maxlength="500">${esc(value ?? '')}</textarea>`
             : `<input ${attrs} type="${type}" value="${type === 'file' ? '' : esc(value ?? '')}" ${type === 'file' ? 'accept="image/*"' : ''} ${step ? `step="${step}"` : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''}>`;
-    return `<label class="flex flex-col gap-1 text-sm">${esc(label)}${required ? ' *' : ''}${field}</label>`;
+    return `<label data-field="${name}" class="flex flex-col gap-1 text-sm ${type === 'textarea' ? 'col-span-full' : ''}">${esc(label)}${required ? ' *' : ''}${field}</label>`;
 }
 
 export function formModal({ title, fields = [], body = '', ok = 'Lưu', wide, submit }) {
+    const inputs = fields.filter(f => f.type !== 'textarea').length;
+    wide ??= inputs >= 4 ? 'xl' : inputs >= 3;
     const element = modal(`
         <h2 class="text-xl!">${esc(title)}</h2>
-        <form class="flex flex-col gap-3">
-            ${fields.map(control).join('')}${body}
-            <p data-part="error" role="alert" class="text-app-danger! empty:hidden"></p>
-            <div class="flex justify-end gap-2">
+        <form class="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-3">
+            ${fields.map(control).join('')}${body ? `<div class="col-span-full flex flex-col gap-3">${body}</div>` : ''}
+            <p data-part="error" role="alert" class="col-span-full text-app-danger! empty:hidden"></p>
+            <div class="col-span-full flex justify-end gap-2">
                 ${button('Huỷ', 'close')}
                 <button type="submit" class="rounded-xl px-4 py-1.5 text-sm cursor-pointer disabled:opacity-40 ${BUTTONS.primary}">${esc(ok)}</button>
             </div>
