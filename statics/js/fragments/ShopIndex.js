@@ -12,6 +12,7 @@ import '../pages/StoragePage.js';
 import '../pages/StaffPage.js';
 import '../pages/PrintersPage.js';
 import './Navigation.js';
+import { attendanceQrDialog } from '../pages/attendanceQr.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
 import { LOGIN_URL, ADMIN_URL } from '../config.js';
@@ -105,6 +106,7 @@ async function save(form, name, task) {
 }
 
 document.addEventListener('shop-create', openCreate);
+document.addEventListener('attendance-qr', () => attendanceQrDialog(selected));
 document.addEventListener('shop-select', e => {
     selectShop(e.detail);
     navigation.open('overview');

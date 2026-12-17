@@ -24,13 +24,20 @@ class PageLayout extends BaseComponent {
         this.innerHTML = `
         <header class="sticky top-0 z-10 flex h-16 items-center justify-between gap-3 bg-app-white px-3 sm:px-6 shadow-sm">
             <p data-part="title" class="truncate font-bold text-primary-surface"></p>
-            <span data-part="badge" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold uppercase"></span>
+            <div class="flex shrink-0 items-center gap-2">
+                <button type="button" data-part="qr" hidden aria-label="QR chấm công" title="QR chấm công" class="flex cursor-pointer items-center gap-2 rounded-lg bg-primary-surface2 px-2.5 py-1.5 text-primary-accent hover:brightness-95">
+                    <img src="${ASSETS}/qr.svg" alt="" class="size-4"><span class="hidden font-bold! text-inherit! sm:inline">QR chấm công</span>
+                </button>
+                <span data-part="badge" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold uppercase"></span>
+            </div>
         </header>
         <div data-part="content" class="flex flex-1 flex-col gap-4 p-3 sm:p-6"></div>`;
         this.querySelector('[data-part="content"]').append(...children);
     }
 
     afterRender() {
+        this.querySelector('[data-part="qr"]').addEventListener('click',
+            () => this.dispatchEvent(new CustomEvent('attendance-qr', { bubbles: true })));
         this.syncHeader();
     }
 
@@ -51,6 +58,8 @@ class PageLayout extends BaseComponent {
         const shop = this.getAttribute('shop-name');
         const heading = this.getAttribute('heading') || '';
         this.querySelector('[data-part="title"]').textContent = shop ? `${shop} / ${heading}` : heading;
+
+        this.querySelector('[data-part="qr"]').hidden = !shop || this.getAttribute('status') !== 'active';
 
         const badge = this.querySelector('[data-part="badge"]');
         const [text, color] = BADGES[this.getAttribute('status')] ?? ['', ''];

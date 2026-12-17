@@ -1,6 +1,7 @@
 import { Areas, Tables, Categories, all } from '../services/ResourceServices.js';
 import { authorized } from '../services/HttpClient.js';
 import { ShopPage, badge, button, chips, section, table, esc } from './ui.js';
+import '../components/LocationPicker.js';
 import { permissionLabel, switches, picked } from './perms.js';
 
 const TABS = [{ id: 'info', text: 'Thông tin' }, { id: 'roles', text: 'Vai trò' }, { id: 'areas', text: 'Khu vực bàn' }, { id: 'categories', text: 'Danh mục món' }];
@@ -30,10 +31,12 @@ class ShopSettings extends ShopPage {
         super.render();
         this.innerHTML = `
         <div data-part="tabs"></div>
-        <section data-part="info" class="grid items-start gap-4 border-t border-primary-tint pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-            <div class="flex flex-col items-start gap-3"><h3>Thông tin cửa hàng</h3><p class="text-primary-on-tint!">Tên, địa chỉ, số điện thoại và giờ hoạt động của cửa hàng.</p>
-                <div data-part="location">${button('Đặt vị trí chấm công', 'location')}</div></div>
-            <div data-part="form" class="flex flex-col gap-2"></div>
+        <section data-part="info" class="grid items-start gap-4 border-t border-primary-tint pt-4 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+            <div class="flex flex-col gap-3">
+                <div><h3>Thông tin cửa hàng</h3><p class="text-primary-on-tint!">Tên, địa chỉ, số điện thoại và giờ hoạt động của cửa hàng.</p></div>
+                <div data-part="form" class="flex flex-col gap-2"></div>
+            </div>
+            <location-picker data-part="location" class="min-w-0"></location-picker>
         </section>
         <section data-part="list" class="flex flex-col gap-4"></section>`;
         this.part('form').append(this.infoForm, message);
@@ -41,8 +44,10 @@ class ShopSettings extends ShopPage {
 
     afterRender() {
         super.afterRender();
+        this.addEventListener('location-saved', ({ detail: { id, ...location } }) => {
+            if (this.shop?.id === id) Object.assign(this.shop, location);
+        });
         Object.assign(this.actions, {
-            location: () => this.setLocation(),
             tab: id => { this.tab = id; this.area = null; this.reload(); },
             back: () => { this.area = null; this.reload(); },
             open: id => { this.area = this.data.items.find(a => a.id === id); this.reload(); },
@@ -80,7 +85,9 @@ class ShopSettings extends ShopPage {
         this.part('tabs').innerHTML = chips(this.shop.status === 'ACTIVE' ? TABS : TABS.slice(0, 1), this.tab, 'tab');
         this.part('info').hidden = this.tab !== 'info';
         this.part('list').hidden = this.tab === 'info';
-        this.part('location').hidden = this.shop.status !== 'ACTIVE';
+        const picker = this.part('location');
+        picker.hidden = this.shop.status !== 'ACTIVE';
+        if (!picker.hidden) picker.load(this.shop);
         if (this.tab === 'info') return;
         try {
             const items = await this.api.list(this.tab === 'areas' && this.area ? this.area.id : this.shop.id);
@@ -90,29 +97,6 @@ class ShopSettings extends ShopPage {
         } catch (error) {
             if (request === this.request) this.part('list').innerHTML = `<p class="text-app-danger!">${esc(error.message)}</p>`;
         }
-    }
-
-    setLocation() {
-        const element = this.form({
-            title: 'Vị trí chấm công',
-            fields: [
-                { name: 'latitude', label: 'Vĩ độ', type: 'number', step: 'any', required: true },
-                { name: 'longitude', label: 'Kinh độ', type: 'number', step: 'any', required: true },
-                { name: 'attendanceRadius', label: 'Bán kính cho phép (mét)', type: 'number', min: 1, step: 1, value: 100, required: true },
-            ],
-            body: button('Lấy vị trí hiện tại', 'here'),
-            submit: values => authorized('PUT', `/shop/${this.shop.id}/location`, {
-                body: Object.fromEntries(Object.entries(values).map(([key, value]) => [key, Number(value)])),
-            }),
-        });
-        const form = element.querySelector('form');
-        element.querySelector('[data-act="here"]').addEventListener('click', () => navigator.geolocation.getCurrentPosition(
-            ({ coords }) => {
-                form.elements.latitude.value = coords.latitude;
-                form.elements.longitude.value = coords.longitude;
-            },
-            () => form.querySelector('[data-part="error"]').textContent = 'Không lấy được vị trí, hãy cho phép quyền truy cập vị trí',
-        ));
     }
 
     draw({ items }) {

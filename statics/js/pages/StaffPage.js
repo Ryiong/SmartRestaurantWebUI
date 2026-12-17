@@ -1,3 +1,4 @@
+import { attendanceQrDialog } from './attendanceQr.js';
 import { authorized } from '../services/HttpClient.js';
 import { all } from '../services/ResourceServices.js';
 import { isoDate } from '../services/DashboardServices.js';
@@ -33,6 +34,7 @@ class StaffPage extends ShopPage {
             tab: id => { this.tab = id; this.reload(); },
             addStaff: () => this.editStaff({}),
             editStaff: id => this.editStaff(find(id)),
+            attendanceQr: () => attendanceQrDialog(this.shop),
             endStaff: id => confirmModal('Cho nghỉ việc', `${find(id).user.name} sẽ ngừng làm việc tại cửa hàng.`, async () => {
                 await authorized('DELETE', `/employment/${id}`);
                 this.reload();
@@ -142,7 +144,7 @@ class StaffPage extends ShopPage {
     }
 
     range() {
-        return `${button('Tháng này', 'thisMonth')}${button('Tháng trước', 'lastMonth')}
+        return `${button('Tháng trước', 'lastMonth')}${button('Tháng này', 'thisMonth')}
             <label class="flex items-center gap-2 text-sm whitespace-nowrap">Từ <input type="date" name="from" value="${this.from}" class="w-44!"></label>
             <label class="flex items-center gap-2 text-sm whitespace-nowrap">Đến <input type="date" name="to" value="${this.to}" class="w-44!"></label>`;
     }
@@ -176,10 +178,10 @@ class StaffPage extends ShopPage {
         const missing = !shifts.length ? ['Chưa có ca làm đang dùng. Hãy tạo ca làm trước khi phân lịch.', button('Tạo ca làm', 'tab', { id: 'shifts', tone: 'primary' })]
             : !employments.length ? ['Chưa có nhân viên đang làm. Hãy thêm nhân viên trước khi phân lịch.', button('Thêm nhân viên', 'tab', { id: 'staff', tone: 'primary' })] : null;
         return section('Lịch làm', 'Phân ca cho nhân viên theo ngày.',
-            `<input type="date" name="date" value="${this.date}" aria-label="Ngày" class="w-44!">${button('+ Phân ca', 'assign', { tone: 'primary' })}`)
+            `<input type="date" name="date" value="${this.date}" aria-label="Ngày" class="w-44!">${button('QR chấm công', 'attendanceQr')}${button('+ Phân ca', 'assign', { tone: 'primary' })}`)
             + (missing ? notice(...missing) : '')
             + table(['Nhân viên', 'Ca', 'Giờ', ''], items.map(w => [
-                esc(w.employmentResponse?.user?.name), esc(w.shift?.name), `${hm(w.shift?.startTime)} – ${hm(w.shift?.endTime)}`,
+                esc(w.employment?.user?.name), esc(w.shift?.name), `${hm(w.shift?.startTime)} – ${hm(w.shift?.endTime)}`,
                 this.actionsCell(button('Đổi ca', 'changeShift', { id: w.id }), button('Huỷ', 'cancelSchedule', { id: w.id, tone: 'danger' })),
             ]), 'Chưa phân ca cho ngày này');
     }
@@ -298,7 +300,7 @@ class StaffPage extends ShopPage {
 
     changeShift(schedule) {
         this.form({
-            title: `Đổi ca · ${schedule.employmentResponse?.user?.name ?? ''}`,
+            title: `Đổi ca · ${schedule.employment?.user?.name ?? ''}`,
             fields: [{ name: 'shiftId', label: 'Ca mới', type: 'select', value: schedule.shift?.id, options: this.data.shifts.map(s => [s.id, shiftText(s)]) }],
             submit: ({ shiftId }) => authorized('PATCH', `/work-schedule/${this.shop.id}`,
                 { query: { workScheduleId: schedule.id }, body: { shiftId: Number(shiftId) } }),
