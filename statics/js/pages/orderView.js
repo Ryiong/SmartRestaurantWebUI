@@ -1,3 +1,4 @@
+import '../components/MenuPicker.js';
 import { Categories, Products, Orders } from '../services/ResourceServices.js';
 import { badge, money, num, table, dateTime, esc, formModal } from './ui.js';
 
@@ -37,54 +38,23 @@ export const compactItems = (order, action = () => '') => `<ul class="flex flex-
     </li>`;
 }).join('') || '<li class="px-3 py-2 text-sm">Chưa có món</li>'}</ul>`;
 
-const STEP = 'size-10 rounded-xl border border-app-control bg-app-white text-xl font-bold leading-none text-primary-accent cursor-pointer hover:bg-primary-tint disabled:opacity-40 disabled:pointer-events-none';
-
 export async function addDishes(shop, tableItem, done) {
     const categories = await Categories.list(shop.id, 'ACTIVE');
-    const groups = await Promise.all(categories.map(async c => ({ ...c, products: await Products.list(c.id, 'ACTIVE') })));
-    const list = groups.filter(g => g.products.length);
-    const body = list.length ? `<div class="flex max-h-[50dvh] flex-col gap-3 overflow-y-auto">${list.map(g => `
-        <fieldset><legend class="text-sm font-bold uppercase text-primary-on-tint">${esc(g.name)}</legend>${g.products.map(p => `
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-primary-tint py-2" data-product="${p.id}">
-                <p>${esc(p.name)} · <b>${money(p.price)}</b></p>
-                <div class="flex items-center gap-2">
-                    <button type="button" data-step="-1" data-price="${p.price}" aria-label="Giảm ${esc(p.name)}" disabled class="${STEP}">−</button>
-                    <output data-quantity aria-label="Số lượng ${esc(p.name)}" class="w-8 text-center text-lg font-bold">0</output>
-                    <button type="button" data-step="1" data-price="${p.price}" aria-label="Tăng ${esc(p.name)}" class="${STEP} bg-primary-surface2!">+</button>
-                </div>
-                <input type="text" placeholder="Ghi chú" aria-label="Ghi chú ${esc(p.name)}" data-note class="col-span-2">
-            </div>`).join('')}
-        </fieldset>`).join('')}</div>
-        <p class="text-right">Tạm tính: <b data-total>${money(0)}</b></p>`
-        : '<p>Chưa có món nào đang bán. Hãy thêm món ở trang Thực đơn.</p>';
+    const menu = await Promise.all(categories.map(async c => ({ ...c, products: await Products.list(c.id, 'ACTIVE') })));
 
     const element = formModal({
         title: `Gọi món · ${tableItem.name}`,
-        body,
+        body: '<menu-picker></menu-picker>',
         ok: 'Gửi bếp',
-        wide: true,
-        async submit(_, form) {
-            const items = [...form.querySelectorAll('[data-product]')].map(row => ({
-                productId: Number(row.dataset.product),
-                quantity: Number(row.querySelector('[data-quantity]').value),
-                note: row.querySelector('[data-note]').value.trim() || null,
-            })).filter(item => item.quantity > 0);
+        wide: 'xl',
+        async submit() {
+            const { items } = picker;
             if (!items.length) throw new Error('Hãy chọn số lượng cho ít nhất một món');
             await Orders.add(shop.id, tableItem.id, items);
             done();
         },
     });
-    element.addEventListener('click', e => {
-        const step = e.target.closest('[data-step]');
-        if (!step) return;
-        const row = step.closest('[data-product]');
-        const output = row.querySelector('[data-quantity]');
-        const next = Math.max(0, Number(output.value) + Number(step.dataset.step));
-        output.value = next;
-        row.querySelector('[data-step="-1"]').disabled = next === 0;
-        const total = [...element.querySelectorAll('[data-product]')].reduce((sum, r) =>
-            sum + Number(r.querySelector('[data-quantity]').value) * Number(r.querySelector('[data-step="1"]').dataset.price), 0);
-        element.querySelector('[data-total]').textContent = money(total);
-    });
+    const picker = element.querySelector('menu-picker');
+    picker.menu = menu;
     return element;
 }
