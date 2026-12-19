@@ -1,4 +1,5 @@
 import { authorized } from '../services/HttpClient.js';
+import { ASSETS } from '../utils/format.js';
 import { ShopPage, badge, button, section, table, modal, formModal, confirmModal, esc } from './ui.js';
 
 // BE không có API liệt kê, mã này do InitConfig của BE tạo theo thứ tự
@@ -10,6 +11,7 @@ export const PRINT_RULES = {
     RECEIPT: { id: 4, areaId: 2, label: 'Hoá đơn' },
 };
 const AGENT_URL = 'http://127.0.0.1:9999';
+const INSTALLER_URL = '/statics/app/SmartRestaurantPrinterSetup.exe';
 
 /** Trình duyệt không đọc được máy in của máy tính, phải hỏi chương trình máy chủ in */
 async function localPrinters() {
@@ -81,7 +83,7 @@ class PrintersPage extends ShopPage {
             host ? badge(ready ? 'Sẵn sàng' : 'Chờ kết nối', ready ? 'success' : 'warning') : badge('Chưa đăng ký'))
             + `<ol class="flex flex-col gap-3 rounded-2xl border border-primary-tint bg-app-white p-4">
                 <li class="flex flex-wrap items-center justify-between gap-3"><span>1. Đăng ký máy chủ${host ? ` · <b>${esc(host.name)}</b>` : ''}</span>${button(host ? 'Đăng ký lại' : 'Đăng ký', 'register', { tone: host ? 'plain' : 'primary' })}</li>
-                <li class="flex flex-wrap items-center justify-between gap-3"><span>2. Mở chương trình máy chủ in (SmartRestaurant Setup) trên máy này</span></li>
+                <li class="flex flex-wrap items-center justify-between gap-3"><span>2. Tải, cài đặt và mở chương trình máy chủ in (Windows) trên máy này</span><a href="${INSTALLER_URL}" download class="flex cursor-pointer items-center gap-2 rounded-xl bg-primary-surface2 px-3 py-1.5 text-sm font-bold text-primary-accent hover:brightness-95"><img src="${ASSETS}/download.svg" alt="" class="size-4">Tải chương trình</a></li>
                 <li class="flex flex-wrap items-center justify-between gap-3"><span>3. Kết nối và kích hoạt</span>${button('Kết nối', 'connect', { tone: host && !ready ? 'primary' : 'plain' })}</li>
             </ol>`
             + section('Máy in', 'Mỗi máy in thuộc một khu vực: bếp hoặc quầy bar.', button('+ Thêm máy in', 'addPrinter', { tone: 'primary' }))
