@@ -65,7 +65,7 @@ class MenuPage extends ShopPage {
                 { name: 'name', label: 'Tên món', value: product.name, required: true },
                 { name: 'price', label: 'Giá (đ)', type: 'number', min: 0, step: 'any', value: product.price, required: true },
                 { name: 'description', label: 'Mô tả', type: 'textarea', value: product.description },
-                { name: 'imageFile', label: 'Ảnh món', type: 'file' },
+                { name: 'imageFile', label: 'Ảnh món', type: 'file', current: product.imageUrl },
             ],
             submit: ({ categoryId, imageFile, ...values }) => {
                 const body = new FormData();

@@ -78,7 +78,7 @@ export function modal(html, { wide = false } = {}) {
     return element;
 }
 
-function control({ name, label, type = 'text', value = '', options = [], required, step, min, max }) {
+function control({ name, label, type = 'text', value = '', options = [], required, step, min, max, current }) {
     const attrs = `name="${name}" ${required ? 'required' : ''}`;
     if (type === 'switch') {
         return `<label data-field="${name}" class="flex items-center justify-between gap-3 text-sm">${esc(label)}<input type="checkbox" ${attrs} ${value ? 'checked' : ''}></label>`;
@@ -87,7 +87,8 @@ function control({ name, label, type = 'text', value = '', options = [], require
         ? `<select ${attrs}>${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
         : type === 'textarea'
             ? `<textarea ${attrs} rows="3" maxlength="500">${esc(value ?? '')}</textarea>`
-            : `<input ${attrs} type="${type}" value="${type === 'file' ? '' : esc(value ?? '')}" ${type === 'file' ? 'accept="image/*"' : ''} ${step ? `step="${step}"` : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''}>`;
+            : `<input ${attrs} type="${type}" value="${type === 'file' ? '' : esc(value ?? '')}" ${type === 'file' ? 'accept="image/*"' : ''} ${step ? `step="${step}"` : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''}>`
+                + (type === 'file' ? `<img data-preview alt="Ảnh xem trước" ${current ? `src="${esc(current)}" data-current="${esc(current)}"` : 'hidden'} class="aspect-4/3 w-full max-w-60 rounded-xl border border-app-control bg-primary-tint object-cover">` : '');
     return `<label data-field="${name}" class="flex flex-col gap-1 text-sm ${type === 'textarea' ? 'col-span-full' : ''}">${esc(label)}${required ? ' *' : ''}${field}</label>`;
 }
 
@@ -105,6 +106,26 @@ export function formModal({ title, fields = [], body = '', ok = 'Lưu', wide, su
             </div>
         </form>`, { wide });
     const form = element.querySelector('form');
+    // chọn ảnh thì hiện ngay ảnh xem trước, bỏ chọn thì quay về ảnh hiện tại
+    let blobUrl = '';
+    const dropBlob = () => blobUrl && URL.revokeObjectURL(blobUrl);
+    form.addEventListener('change', e => {
+        const input = e.target;
+        const preview = input.type === 'file' && input.closest('label')?.querySelector('[data-preview]');
+        if (!preview) return;
+        dropBlob();
+        const file = input.files[0];
+        const isImage = file?.type.startsWith('image/');
+        if (file && !isImage) {
+            input.value = '';
+            form.querySelector('[data-part="error"]').textContent = 'Vui lòng chọn một tệp ảnh';
+        } else form.querySelector('[data-part="error"]').textContent = '';
+        blobUrl = isImage ? URL.createObjectURL(file) : '';
+        const src = blobUrl || preview.dataset.current || '';
+        src ? preview.src = src : preview.removeAttribute('src');
+        preview.hidden = !src;
+    });
+    element.addEventListener('modal-close', dropBlob);
     form.addEventListener('submit', async e => {
         e.preventDefault();
         const error = form.querySelector('[data-part="error"]');

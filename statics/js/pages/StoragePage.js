@@ -1,7 +1,13 @@
+import { authorized } from '../services/HttpClient.js';
 import { Ingredients, Documents, Recipes, Categories, Products } from '../services/ResourceServices.js';
 import { ShopPage, badge, button, chips, section, table, modal, num, money, dateTime, formModal, confirmModal, esc } from './ui.js';
 
-const TABS = [{ id: 'ingredients', text: 'Nguyên liệu' }, { id: 'documents', text: 'Phiếu kho' }, { id: 'recipes', text: 'Công thức món' }];
+const TABS = [{ id: 'ingredients', text: 'Nguyên liệu' }, { id: 'documents', text: 'Phiếu kho' }, { id: 'recipes', text: 'Công thức món' }, { id: 'prediction', text: 'Dự đoán tiêu thụ' }]
+const RANGES = { WEEK: '1 tuần gần nhất', MONTH: '1 tháng gần nhất', YEAR: '1 năm gần nhất' };
+const predict = (shopId, ingredientIds, type) => authorized('POST', `/prediction/${shopId}`, { body: { ingredientIds, type } });
+// BE chưa trả recipeId thì dùng id món, mỗi món có đúng một công thức tạo cùng lúc với món
+const recipeOf = product => product?.recipeId ?? product?.id;
+const fixed = value => Number.isFinite(Number(value)) ? Number(value) : null;;
 const KINDS = { FRESH: 'Tươi', DRY: 'Khô' };
 const TYPES = { IMPORT: 'Nhập kho', EXPORT: 'Xuất kho', WASTE: 'Hao hụt' };
 const ITEM_LISTS = ['items', 'itemResponses', 'inventoryDocumentItems', 'inventoryDocumentItemResponses', 'details', 'lines'];
@@ -27,6 +33,10 @@ const docItems = (doc, ingredients = []) => {
 class StoragePage extends ShopPage {
     tab = 'ingredients';
     product = 0;
+    range = 'WEEK';
+    skipped = new Set(); // nguyên liệu bỏ chọn
+    result = null;
+    running = false;
 
     afterRender() {
         super.afterRender();
@@ -41,10 +51,19 @@ class StoragePage extends ShopPage {
             viewDocument: id => this.viewDocument(find(id)),
             addLine: () => this.addLine(),
             editLine: id => this.editLine(find(id)),
-            removeLine: id => this.run(() => Recipes.remove(this.data.product.recipeId, [id])),
+            runPrediction: () => this.runPrediction(),
+            removeLine: id => this.run(() => Recipes.remove(recipeOf(this.data.product), [id])),
         });
         this.addEventListener('change', e => {
-            if (e.target.name === 'product') {
+            if (e.target.name === 'range') {
+                this.range = e.target.value;
+                this.result = null;
+                this.draw(this.data);
+            } else if (e.target.dataset.forecast !== undefined) {
+                const id = Number(e.target.dataset.forecast);
+                e.target.checked ? this.skipped.delete(id) : this.skipped.add(id);
+                this.draw(this.data);
+            } else if (e.target.name === 'product') {
                 this.product = Number(e.target.value);
                 this.reload();
             }
@@ -53,6 +72,9 @@ class StoragePage extends ShopPage {
 
     reset() {
         this.product = 0;
+        this.skipped.clear();
+        this.result = null;
+        this.running = false;
     }
 
     async fetch() {
@@ -64,19 +86,23 @@ class StoragePage extends ShopPage {
         if (tab === 'ingredients') {
             return { tab, items: await Ingredients.list(shopId) };
         }
+        if (tab === 'prediction') {
+            return { tab, items: await Ingredients.list(shopId, 'ACTIVE') };
+        }
         const categories = await Categories.list(shopId, 'ACTIVE');
         const products = (await Promise.all(categories.map(c => Products.list(c.id, 'ACTIVE')))).flat();
         const product = products.find(p => p.id === this.product) ?? products[0];
         return {
             tab, products, product,
             ingredients: await Ingredients.list(shopId, 'ACTIVE'),
-            items: product?.recipeId ? await Recipes.list(product.recipeId) : [],
+            items: product ? await Recipes.list(recipeOf(product)) : [],
         };
     }
 
     draw(data) {
         const content = data.tab === 'ingredients' ? this.ingredientsView(data)
-            : data.tab === 'documents' ? this.documentsView(data) : this.recipesView(data);
+            : data.tab === 'documents' ? this.documentsView(data)
+                : data.tab === 'prediction' ? this.predictionView(data) : this.recipesView(data);
         this.innerHTML = `<div>${chips(TABS, data.tab, 'tab')}</div>${content}`;
     }
 
@@ -98,15 +124,63 @@ class StoragePage extends ShopPage {
             ]), 'Chưa có phiếu kho');
     }
 
+    async runPrediction() {
+        const shopId = this.shop.id;
+        const ids = this.data.items.map(i => i.id).filter(id => !this.skipped.has(id));
+        if (!ids.length || this.running) return;
+        this.running = true;
+        this.result = null;
+        this.error = '';
+        this.draw(this.data);
+        try {
+            const rows = await predict(shopId, ids, this.range);
+            if (shopId !== this.shop.id) return;
+            this.result = new Map((rows ?? []).map(r => [r.ingredient?.id, r]));
+        } catch (error) {
+            if (shopId !== this.shop.id) return;
+            this.error = error.message;
+        } finally {
+            if (shopId === this.shop.id) {
+                this.running = false;
+                if (this.tab === 'prediction') this.draw(this.data);
+            }
+        }
+    }
+
+    predictionView({ items }) {
+        const controls = `
+            <label class="flex items-center gap-2 text-sm">Dữ liệu tính từ <select name="range" class="w-48!">${Object.entries(RANGES).map(([id, text]) =>
+                `<option value="${id}" ${id === this.range ? 'selected' : ''}>${text}</option>`).join('')}</select></label>
+            <button type="button" data-act="runPrediction" ${this.running || items.length === this.skipped.size ? 'disabled' : ''} class="rounded-xl bg-primary-surface2 px-3 py-1.5 text-sm font-bold! text-primary-accent cursor-pointer hover:brightness-95 disabled:opacity-40 disabled:pointer-events-none">${this.running ? 'Đang tính...' : 'Dự đoán'}</button>`;
+        const rows = items.map(i => {
+            const r = this.result?.get(i.id);
+            const need = fixed(r?.predictConsumption);
+            const stock = Number(i.currentStock);
+            const left = need === null ? null : stock - need;
+            const status = need === null ? '—'
+                : left < 0 ? badge(`Thiếu ${num(-left)} ${i.unit}`, 'danger')
+                    : left <= Number(i.minStock) ? badge('Sát mức tối thiểu', 'warning') : badge('Đủ dùng', 'success');
+            const r2 = fixed(r?.metrics?.r2);
+            const trust = !r ? '—' : r2 === null ? 'Chưa đủ dữ liệu' : r2 >= 0.7 ? badge('Cao', 'success') : r2 >= 0.4 ? badge('Vừa', 'warning') : badge('Thấp', 'danger');
+            return [
+                `<label class="flex items-center gap-2"><input type="checkbox" data-forecast="${i.id}" ${this.skipped.has(i.id) ? '' : 'checked'}>${esc(i.name)}</label>`,
+                `${num(stock)} ${esc(i.unit)}`,
+                need === null ? '—' : `<b>${num(Math.max(need, 0))}</b> ${esc(i.unit)}`,
+                status, trust,
+            ];
+        });
+        return section('Dự đoán tiêu thụ', 'Ước tính lượng nguyên liệu dùng trong ngày kế tiếp từ lịch sử bán hàng. Chỉ để tham khảo khi lên kế hoạch nhập kho.', controls)
+            + (this.error ? `<p class="rounded-2xl bg-app-danger p-3 text-app-on-danger!">${esc(this.error)}</p>` : '')
+            + (this.running ? '<p class="text-primary-on-tint!" aria-live="polite">Đang huấn luyện mô hình, có thể mất vài chục giây...</p>' : '')
+            + table(['Nguyên liệu', 'Tồn kho', 'Dự kiến dùng', 'Đánh giá', 'Độ tin cậy'], rows, 'Chưa có nguyên liệu đang dùng');
+    }
+
     recipesView({ products, product, items }) {
         if (!products.length) {
             return `<p class="py-10 text-center">Chưa có món đang bán. Hãy thêm món ở trang ${button('Thực đơn', 'go', { id: 'menu' })}</p>`;
         }
         const select = `<label class="flex items-center gap-2 text-sm">Món <select name="product" class="w-48!">${products.map(p =>
             `<option value="${p.id}" ${p.id === product.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>`;
-        if (!product.recipeId) {
-            return select + '<p class="rounded-2xl bg-primary-control p-4">Máy chủ chưa trả về mã công thức (recipeId) của món. Hãy áp bản vá backend đi kèm rồi khởi động lại.</p>';
-        }
         return section('Công thức món', `${money(product.price)} · định lượng cho một phần`, select + button('+ Thêm nguyên liệu', 'addLine', { tone: 'primary' }))
             + table(['Nguyên liệu', 'Định lượng', ''], items.map(i => [
                 esc(i.ingredientName), `${num(i.quantity)} ${esc(i.ingredientUnit)}`,
@@ -276,7 +350,7 @@ class StoragePage extends ShopPage {
             ],
             submit: ({ ingredientId, quantity }) => {
                 if (!ingredientId) throw new Error('Không còn nguyên liệu để thêm. Hãy tạo thêm ở tab Nguyên liệu');
-                return Recipes.create(product.recipeId, [{ ingredientId: Number(ingredientId), quantity: Number(quantity) }]);
+                return Recipes.create(recipeOf(product), [{ ingredientId: Number(ingredientId), quantity: Number(quantity) }]);
             },
         });
     }
@@ -286,7 +360,7 @@ class StoragePage extends ShopPage {
         this.form({
             title: line.ingredientName,
             fields: [{ name: 'quantity', label: `Định lượng (${line.ingredientUnit})`, type: 'number', min: 0, step: 'any', value: line.quantity, required: true }],
-            submit: ({ quantity }) => Recipes.update(product.recipeId, [{ id: line.id, quantity: Number(quantity) }]),
+            submit: ({ quantity }) => Recipes.update(recipeOf(product), [{ id: line.id, quantity: Number(quantity) }]),
         });
     }
 }

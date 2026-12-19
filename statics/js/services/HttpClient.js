@@ -39,6 +39,23 @@ export const session = {
     },
 };
 
+/**
+ * Backend lưu tên (cửa hàng, món, bàn...) toàn chữ thường. Chỉ khi hiển thị mới viết hoa chữ cái đầu mỗi từ.
+ * Chuỗi đã có chữ hoa (tên riêng, ROLE_..., PERM_...) được giữ nguyên.
+ */
+export const titleCase = text => /\p{Lu}/u.test(text) ? text
+    : text.replace(/(^|[\s(\-/])(\p{L})/gu, (_, before, letter) => before + letter.toLocaleUpperCase('vi'));
+
+const isNameKey = key => key === 'name' || key.endsWith('Name');
+export function displayNames(value) {
+    if (Array.isArray(value)) return value.map(displayNames);
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+            [key, typeof item === 'string' && isNameKey(key) ? titleCase(item) : displayNames(item)]));
+    }
+    return value;
+}
+
 export class ApiError extends Error {
     constructor(message, status, code) {
         super(message);
@@ -79,7 +96,7 @@ export async function request(method, path, { body, rawBody, query, token } = {}
     if (!res.ok) {
         throw new ApiError(payload?.message || 'Có lỗi xảy ra, vui lòng thử lại', res.status, payload?.code);
     }
-    return payload?.data;
+    return displayNames(payload?.data);
 }
 
 let refreshing = null;
