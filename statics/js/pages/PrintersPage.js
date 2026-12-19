@@ -1,5 +1,5 @@
 import { authorized } from '../services/HttpClient.js';
-import { ShopPage, badge, button, section, table, formModal, confirmModal, esc } from './ui.js';
+import { ShopPage, badge, button, section, table, modal, formModal, confirmModal, esc } from './ui.js';
 
 // BE không có API liệt kê, mã này do InitConfig của BE tạo theo thứ tự
 export const PRINTER_AREAS = [['1', 'Bếp'], ['2', 'Quầy bar']];
@@ -10,6 +10,42 @@ export const PRINT_RULES = {
     RECEIPT: { id: 4, areaId: 2, label: 'Hoá đơn' },
 };
 const AGENT_URL = 'http://127.0.0.1:9999';
+
+/** Trình duyệt không đọc được máy in của máy tính, phải hỏi chương trình máy chủ in */
+async function localPrinters() {
+    const response = await fetch(`${AGENT_URL}/printers`, { signal: AbortSignal.timeout(5000) })
+        .catch(() => { throw new Error('Không gọi được chương trình máy chủ in. Hãy mở chương trình trên máy này.'); });
+    if (!response.ok) throw new Error(`Chương trình máy chủ in chưa hỗ trợ liệt kê máy in (mã ${response.status})`);
+    const data = await response.json();
+    return (Array.isArray(data) ? data : data?.data ?? []).map(p => typeof p === 'string' ? p : p?.name).filter(Boolean);
+}
+
+function printerPicker(onPick) {
+    const element = modal(`
+        <h2 class="text-xl!">Chọn máy in trong máy</h2>
+        <div data-part="list" class="flex flex-col gap-2" aria-live="polite"></div>
+        <div class="flex justify-end gap-2">${button('Đóng', 'close')}${button('Tải lại', 'reload')}</div>`);
+    const list = element.querySelector('[data-part="list"]');
+    const load = async () => {
+        list.innerHTML = '<p>Đang tìm máy in...</p>';
+        try {
+            const names = await localPrinters();
+            list.innerHTML = names.length
+                ? names.map(name => `<button type="button" data-printer="${esc(name)}" class="rounded-xl border border-app-control px-4 py-2 text-left cursor-pointer hover:bg-primary-tint">${esc(name)}</button>`).join('')
+                : '<p>Máy tính chưa cài máy in nào.</p>';
+        } catch (error) {
+            list.innerHTML = `<p class="text-app-danger!">${esc(error.message)}</p>`;
+        }
+    };
+    element.addEventListener('click', e => {
+        const printer = e.target.closest('[data-printer]');
+        if (printer) {
+            onPick(printer.dataset.printer);
+            element.close();
+        } else if (e.target.closest('[data-act="reload"]')) load();
+    });
+    load();
+}
 
 // BE chưa có API liệt kê máy chủ và máy in, danh sách được lưu tại trình duyệt
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -123,6 +159,12 @@ class PrintersPage extends ShopPage {
             const usb = form.elements.type.value === 'USB';
             form.elements[field].closest('label').hidden = (field === 'systemName') !== usb;
         });
+        const systemName = form.elements.systemName;
+        systemName.insertAdjacentHTML('afterend', button('Chọn máy in…', 'pickPrinter'));
+        systemName.nextElementSibling.addEventListener('click', () => printerPicker(name => {
+            systemName.value = name;
+            form.elements.name.value ||= name;
+        }));
         form.elements.type.addEventListener('change', sync);
         sync();
     }
